@@ -102,3 +102,11 @@ export function parseTimeKey(key: string): TimeOfDay | null {
   }
   return { hour, minute };
 }
+
+/**
+ * "Friday, November 13". English (US) for now, to match the app's English text;
+ * switch to the device language once German is added.
+ */
+export function formatLongDate(date: Date): string {
+  return date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+}

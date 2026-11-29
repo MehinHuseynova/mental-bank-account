@@ -32,6 +32,12 @@ export const sizes = {
   touchTarget: 44,
   buttonHeight: 56,
   tile: 48,
+  /** Smaller letter tile in the deposit form cards. */
+  tileSmall: 36,
+  /** Round icon-only button (close). */
+  iconButton: 44,
+  /** Text field in a deposit card, before it grows with the text. */
+  inputMinHeight: 70,
   dot: 8,
   dotActiveWidth: 24,
   borderWidth: 1,

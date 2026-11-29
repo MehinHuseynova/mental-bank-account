@@ -7,12 +7,14 @@ type PrimaryButtonProps = Omit<PressableProps, 'children' | 'style'> & {
   label: string;
 };
 
-/** Full-width filled button for the main action on a screen. */
-export function PrimaryButton({ label, ...rest }: PrimaryButtonProps) {
+/** Full-width filled button for the main action on a screen. Faded while disabled. */
+export function PrimaryButton({ label, disabled, ...rest }: PrimaryButtonProps) {
   return (
     <Pressable
       accessibilityRole="button"
-      style={({ pressed }) => [styles.base, pressed && styles.pressed]}
+      accessibilityState={{ disabled: !!disabled }}
+      disabled={disabled}
+      style={({ pressed }) => [styles.base, pressed && styles.pressed, disabled && styles.disabled]}
       {...rest}
     >
       <AppText variant="button">{label}</AppText>
@@ -30,5 +32,8 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: 0.85,
+  },
+  disabled: {
+    opacity: 0.4,
   },
 });

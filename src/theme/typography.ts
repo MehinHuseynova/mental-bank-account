@@ -33,6 +33,8 @@ export const textStyles = {
   timeMeridiem: { fontFamily: fonts.extraBold, fontSize: 28, lineHeight: 48 },
   /** The E / S / P letter inside a tile. */
   tileLetter: { fontFamily: fonts.extraBold, fontSize: 24, lineHeight: 28 },
+  /** The letter inside the smaller tile (deposit form). */
+  tileLetterSmall: { fontFamily: fonts.extraBold, fontSize: 18, lineHeight: 22 },
   /** Short bold labels, e.g. weekday names. */
   label: { fontFamily: fonts.bold, fontSize: 14, lineHeight: 18 },
   /** Tiny bold text, e.g. "Today" inside a day circle. */

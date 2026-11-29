@@ -4,8 +4,36 @@ export const entriesCopy = {
   deposits: 'Deposits',
   makeDeposit: "Make today's deposit",
   depositTitle: "Today's deposit",
+  depositButton: 'Deposit',
   boostButton: 'I need a boost',
   close: 'Close',
+  /** Alert when saving fails because midnight passed while the form was open. */
+  dayEnded: {
+    title: 'This day has ended',
+    message: "It's past midnight, so this deposit can't be saved anymore. Today is a new day.",
+    ok: 'OK',
+  },
+  /** The three cards of the deposit form. Placeholders are examples, shown greyed out. */
+  esp: {
+    effort: {
+      letter: 'E',
+      title: 'Effort',
+      question: 'Where did you put in real effort?',
+      placeholder: 'Went for a run even though I was tired',
+    },
+    success: {
+      letter: 'S',
+      title: 'Success',
+      question: 'What went well today?',
+      placeholder: 'My presentation landed well',
+    },
+    progress: {
+      letter: 'P',
+      title: 'Progress',
+      question: 'Where did you move forward?',
+      placeholder: 'Spoke up without rehearsing first',
+    },
+  },
   // Temporary: shown on screens not built yet. Remove once every screen is real.
   placeholder: 'Placeholder: built in a later ticket.',
 } as const;

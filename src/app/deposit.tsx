@@ -1,17 +1,8 @@
 import { router } from 'expo-router';
 
-import { AppText } from '@/components/ui/app-text';
-import { Screen } from '@/components/ui/screen';
-import { TextButton } from '@/components/ui/text-button';
-import { entriesCopy } from '@/features/entries/copy';
+import { DepositForm } from '@/features/entries/components/deposit-form';
 
-/** Today's deposit form, shown as a full-screen modal. Placeholder until the deposit ticket. */
+/** Today's deposit form, shown as a full-screen modal (opened from Today). */
 export default function DepositScreen() {
-  return (
-    <Screen>
-      <AppText variant="title">{entriesCopy.depositTitle}</AppText>
-      <AppText>{entriesCopy.placeholder}</AppText>
-      <TextButton label={entriesCopy.close} onPress={() => router.back()} />
-    </Screen>
-  );
+  return <DepositForm onClose={() => router.back()} />;
 }

@@ -16,6 +16,8 @@ const light = {
   textMuted: '#5B6B68',
 
   dotInactive: '#C5D0CB',
+  /** Round icon buttons, e.g. the close button on Today's deposit. */
+  controlBackground: '#E8EEE9',
   illustrationBg: '#E8EEE9',
   /** Brain illustration (values from design/Onboarding/assets/brain-lights.svg). */
   illustrationFill: '#FBFCFA',
