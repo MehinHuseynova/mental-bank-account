@@ -13,6 +13,12 @@ export const entriesCopy = {
     message: "It's past midnight, so this deposit can't be saved anymore. Today is a new day.",
     ok: 'OK',
   },
+  /** Alert when saving fails for any other reason (e.g. the database can't be written). */
+  saveFailed: {
+    title: "Couldn't save your deposit",
+    message: 'Something went wrong while saving. Please try again later.',
+    ok: 'OK',
+  },
   /** Shown in the deposit form instead of the cards when today's entry can't be read. */
   loadFailed: {
     title: "Couldn't open your deposit",

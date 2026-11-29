@@ -17,10 +17,12 @@ const FIELDS = ['effort', 'success', 'progress'] as const;
 type DepositFormProps = {
   /** Called after ✕, and after a successful save. */
   onClose: () => void;
+  /** Called after the user dismisses the "couldn't save" alert. */
+  onSaveFailed: () => void;
 };
 
 /** Today's deposit: one text each for Effort, Success and Progress. Edits today's entry if it exists. */
-export function DepositForm({ onClose }: DepositFormProps) {
+export function DepositForm({ onClose, onSaveFailed }: DepositFormProps) {
   const { openedAt, entry, loadFailed, save } = useTodayEntry();
   // Blocks a second tap on Deposit while saving/closing. A ref (not state) because the
   // second tap can arrive before React re-renders; a ref changes immediately.
@@ -54,11 +56,14 @@ export function DepositForm({ onClose }: DepositFormProps) {
         ]);
         return;
       }
-      // Anything else: keep the form open so nothing typed is lost, and allow another try.
-      savingRef.current = false;
+      // Anything else: tell the user, then leave the form. savingRef stays set so the
+      // button can't fire again while the alert is up.
       if (__DEV__) {
         console.warn('Saving the deposit failed:', error);
       }
+      Alert.alert(entriesCopy.saveFailed.title, entriesCopy.saveFailed.message, [
+        { text: entriesCopy.saveFailed.ok, onPress: onSaveFailed },
+      ]);
     }
   };
 
