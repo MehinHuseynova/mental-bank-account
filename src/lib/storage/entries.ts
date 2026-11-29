@@ -1,0 +1,77 @@
+import { todayKey } from '@/lib/dates';
+import { getDatabase } from '@/lib/storage/database';
+
+/**
+ * ESP deposits, one row per local day in the `entries` table (ARCHITECTURE §5).
+ *
+ * Product rule enforced here, not only in the UI: only today's deposit can be created
+ * or changed. Past days can always be read but never written, and a missed day stays empty.
+ */
+
+/** The three texts the user writes. */
+export type EspTexts = { effort: string; success: string; progress: string };
+
+/**
+ * A saved deposit. `date` is the local day key (`YYYY-MM-DD`); `createdAt` and
+ * `updatedAt` are exact moments as ISO timestamps.
+ */
+export type Entry = EspTexts & { date: string; createdAt: string; updatedAt: string };
+
+/** Thrown when something tries to write a day that isn't today. */
+export class EntryLockedError extends Error {
+  constructor(date: string) {
+    super(`The deposit for ${date} can't be changed: only today's deposit can.`);
+    this.name = 'EntryLockedError';
+  }
+}
+
+const SELECT_ENTRY = 'SELECT date, effort, success, progress, createdAt, updatedAt FROM entries';
+
+/** The deposit for one day, or null if nothing was deposited that day. */
+export function getEntry(date: string): Entry | null {
+  return getDatabase().getFirstSync<Entry>(`${SELECT_ENTRY} WHERE date = ?`, date);
+}
+
+/** Every deposit, newest day first. */
+export function listEntries(): Entry[] {
+  return getDatabase().getAllSync<Entry>(`${SELECT_ENTRY} ORDER BY date DESC`);
+}
+
+/**
+ * Creates or updates the deposit for `date`, which must be today.
+ *
+ * The caller passes the day it is saving for (the day the form was opened), instead of
+ * this function picking "today" itself. So if the day changes while the user is
+ * typing (23:58 → 00:01), the save is refused instead of filing yesterday's texts
+ * under the new day.
+ *
+ * Throws `EntryLockedError` for any other day. Saving twice on the same day updates the
+ * one row and keeps its `createdAt`.
+ */
+export function saveEntry(date: string, texts: EspTexts, now: Date = new Date()): Entry {
+  if (date !== todayKey(now)) {
+    throw new EntryLockedError(date);
+  }
+  const timestamp = now.toISOString();
+  getDatabase().runSync(
+    `INSERT INTO entries (date, effort, success, progress, createdAt, updatedAt)
+     VALUES (?, ?, ?, ?, ?, ?)
+     ON CONFLICT(date) DO UPDATE SET
+       effort = excluded.effort,
+       success = excluded.success,
+       progress = excluded.progress,
+       updatedAt = excluded.updatedAt`,
+    date,
+    texts.effort,
+    texts.success,
+    texts.progress,
+    timestamp,
+    timestamp,
+  );
+  // Read back what is actually stored (including the original createdAt).
+  const saved = getEntry(date);
+  if (!saved) {
+    throw new Error(`Saving the deposit for ${date} failed`);
+  }
+  return saved;
+}

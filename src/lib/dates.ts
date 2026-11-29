@@ -70,6 +70,20 @@ export function formatTime(time: TimeOfDay, uses24hourClock: boolean): string {
   return meridiem ? `${hour}:${minute} ${meridiem}` : `${hour}:${minute}`;
 }
 
+/**
+ * The local calendar day of `date` as `YYYY-MM-DD`: the key that identifies a day (§7).
+ * Uses the local getters on purpose. `toISOString()` would give the UTC day, which in
+ * Germany is still yesterday between midnight and 01:00 (02:00 in summer).
+ */
+export function toDateKey(date: Date): string {
+  return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
+}
+
+/** Today's date key. `now` is a parameter so tests can pick the moment. */
+export function todayKey(now: Date = new Date()): string {
+  return toDateKey(now);
+}
+
 /** 21:30 → "21:30". The storage format for a time of day: always 24h `HH:mm`. */
 export function toTimeKey(time: TimeOfDay): string {
   return `${pad2(time.hour)}:${pad2(time.minute)}`;

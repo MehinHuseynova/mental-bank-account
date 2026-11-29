@@ -4,7 +4,9 @@ import {
   parseTimeKey,
   stepHour,
   stepMinute,
+  toDateKey,
   toggleMeridiem,
+  todayKey,
   toTimeKey,
   type TimeOfDay,
 } from '@/lib/dates';
@@ -112,5 +114,31 @@ describe('parseTimeKey', () => {
 
   test('round-trips with toTimeKey', () => {
     expect(parseTimeKey(toTimeKey(t(23, 55)))).toEqual(t(23, 55));
+  });
+});
+
+describe('toDateKey', () => {
+  // new Date(year, monthIndex, day, hour, minute) is a local time; monthIndex 10 = November.
+  test.each([
+    [new Date(2026, 10, 25, 21, 30), '2026-11-25'],
+    [new Date(2026, 0, 5, 12, 0), '2026-01-05'],
+    [new Date(2026, 11, 31, 23, 59), '2026-12-31'],
+  ])('%s → "%s"', (date, key) => {
+    expect(toDateKey(date)).toBe(key);
+  });
+
+  test('just after midnight is already the new local day', () => {
+    // toISOString() would say "2026-11-25" here in Germany (UTC is an hour behind).
+    expect(toDateKey(new Date(2026, 10, 26, 0, 30))).toBe('2026-11-26');
+  });
+
+  test('just before midnight is still the same local day', () => {
+    expect(toDateKey(new Date(2026, 10, 25, 23, 59))).toBe('2026-11-25');
+  });
+});
+
+describe('todayKey', () => {
+  test('is the date key of the given moment', () => {
+    expect(todayKey(new Date(2026, 10, 25, 8, 0))).toBe('2026-11-25');
   });
 });
