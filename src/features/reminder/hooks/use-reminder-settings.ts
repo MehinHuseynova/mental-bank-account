@@ -24,6 +24,7 @@ function readReminderSettings(): ReminderSettings {
 export function useReminderSettings() {
   const [settings, setSettings] = useState(readReminderSettings);
 
+  // Saves first, then updates state: throws if saving fails, and nothing changes.
   const save = (next: ReminderSettings) => {
     setReminder({ enabled: next.enabled, time: toTimeKey(next.time) });
     setSettings(next);

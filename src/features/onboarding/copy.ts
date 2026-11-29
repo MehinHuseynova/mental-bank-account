@@ -53,5 +53,7 @@ export const onboardingCopy = {
     summaryEnd: '. The reminder stays on your Lock Screen until you make your deposit.',
     turnOn: 'Turn on reminder',
     notNow: 'Not now',
+    saveFailedTitle: "Couldn't save your choice",
+    saveFailedMessage: 'Something went wrong on this device. Please try again.',
   },
 } as const;
