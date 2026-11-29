@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Alert, KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -21,7 +21,10 @@ type DepositFormProps = {
 
 /** Today's deposit: one text each for Effort, Success and Progress. Edits today's entry if it exists. */
 export function DepositForm({ onClose }: DepositFormProps) {
-  const { openedAt, entry, save } = useTodayEntry();
+  const { openedAt, entry, loadFailed, save } = useTodayEntry();
+  // Blocks a second tap on Deposit while saving/closing. A ref (not state) because the
+  // second tap can arrive before React re-renders; a ref changes immediately.
+  const savingRef = useRef(false);
   const [texts, setTexts] = useState<EspTexts>(() => ({
     effort: entry?.effort ?? '',
     success: entry?.success ?? '',
@@ -32,6 +35,10 @@ export function DepositForm({ onClose }: DepositFormProps) {
   const canSave = FIELDS.every((field) => texts[field].trim() !== '');
 
   const handleSave = () => {
+    if (savingRef.current) {
+      return;
+    }
+    savingRef.current = true;
     try {
       save({
         effort: texts.effort.trim(),
@@ -47,7 +54,8 @@ export function DepositForm({ onClose }: DepositFormProps) {
         ]);
         return;
       }
-      // Anything else: keep the form open so nothing typed is lost.
+      // Anything else: keep the form open so nothing typed is lost, and allow another try.
+      savingRef.current = false;
       if (__DEV__) {
         console.warn('Saving the deposit failed:', error);
       }
@@ -66,30 +74,39 @@ export function DepositForm({ onClose }: DepositFormProps) {
           <IconButton symbol="xmark" accessibilityLabel={entriesCopy.close} onPress={onClose} />
         </View>
 
-        <ScrollView
-          style={styles.flex}
-          contentContainerStyle={styles.cards}
-          keyboardDismissMode="interactive"
-          keyboardShouldPersistTaps="handled"
-        >
-          {FIELDS.map((field) => (
-            <EspInputCard
-              key={field}
-              {...entriesCopy.esp[field]}
-              tone={colors[field]}
-              value={texts[field]}
-              onChangeText={(text) => setTexts((current) => ({ ...current, [field]: text }))}
-            />
-          ))}
-        </ScrollView>
+        {loadFailed ? (
+          <View style={styles.cards}>
+            <AppText variant="cardTitle">{entriesCopy.loadFailed.title}</AppText>
+            <AppText>{entriesCopy.loadFailed.message}</AppText>
+          </View>
+        ) : (
+          <>
+            <ScrollView
+              style={styles.flex}
+              contentContainerStyle={styles.cards}
+              keyboardDismissMode="interactive"
+              keyboardShouldPersistTaps="handled"
+            >
+              {FIELDS.map((field) => (
+                <EspInputCard
+                  key={field}
+                  {...entriesCopy.esp[field]}
+                  tone={colors[field]}
+                  value={texts[field]}
+                  onChangeText={(text) => setTexts((current) => ({ ...current, [field]: text }))}
+                />
+              ))}
+            </ScrollView>
 
-        <View style={styles.footer}>
-          <PrimaryButton
-            label={entriesCopy.depositButton}
-            disabled={!canSave}
-            onPress={handleSave}
-          />
-        </View>
+            <View style={styles.footer}>
+              <PrimaryButton
+                label={entriesCopy.depositButton}
+                disabled={!canSave}
+                onPress={handleSave}
+              />
+            </View>
+          </>
+        )}
       </KeyboardAvoidingView>
     </SafeAreaView>
   );

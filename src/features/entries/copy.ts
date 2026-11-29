@@ -13,6 +13,11 @@ export const entriesCopy = {
     message: "It's past midnight, so this deposit can't be saved anymore. Today is a new day.",
     ok: 'OK',
   },
+  /** Shown in the deposit form instead of the cards when today's entry can't be read. */
+  loadFailed: {
+    title: "Couldn't open your deposit",
+    message: 'Something went wrong reading your deposits. Close this and try again.',
+  },
   /** The three cards of the deposit form. Placeholders are examples, shown greyed out. */
   esp: {
     effort: {
