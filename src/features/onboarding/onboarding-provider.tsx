@@ -19,6 +19,7 @@ const OnboardingContext = createContext<OnboardingState | null>(null);
 export function OnboardingProvider({ children }: { children: ReactNode }) {
   const [completed, setCompleted] = useState(getOnboardingCompleted);
 
+  // Saves first, then updates state: throws if saving fails, and nothing changes.
   const complete = () => {
     setOnboardingCompleted(true);
     setCompleted(true);

@@ -1,6 +1,7 @@
 import { SymbolView } from 'expo-symbols';
 import { useRef, useState } from 'react';
 import {
+  Alert,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -40,9 +41,17 @@ export function OnboardingPager() {
 
   // Both buttons save the choice, then finish onboarding. "Not now" keeps the time
   // too, so Settings can show it later. Scheduling comes in the notification ticket.
+  // If saving fails, the user stays on this page and can tap again.
   const finish = (reminderEnabled: boolean) => {
-    reminder.save({ enabled: reminderEnabled, time: reminderTime });
-    complete();
+    try {
+      reminder.save({ enabled: reminderEnabled, time: reminderTime });
+      complete();
+    } catch (error) {
+      if (__DEV__) {
+        console.warn('Saving the onboarding choice failed:', error);
+      }
+      Alert.alert(copy.reminder.saveFailedTitle, copy.reminder.saveFailedMessage);
+    }
   };
 
   const pages = [
