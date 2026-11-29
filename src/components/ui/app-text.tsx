@@ -17,6 +17,7 @@ const defaultColor: Record<TextVariant, ColorToken> = {
   timeDigits: 'textPrimary',
   timeMeridiem: 'primary',
   tileLetter: 'textPrimary',
+  tileLetterSmall: 'textPrimary',
   label: 'textSecondary',
   caption: 'primary',
 };

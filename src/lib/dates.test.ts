@@ -1,4 +1,5 @@
 import {
+  formatLongDate,
   formatTime,
   getTimeParts,
   parseTimeKey,
@@ -140,5 +141,11 @@ describe('toDateKey', () => {
 describe('todayKey', () => {
   test('is the date key of the given moment', () => {
     expect(todayKey(new Date(2026, 10, 25, 8, 0))).toBe('2026-11-25');
+  });
+});
+
+describe('formatLongDate', () => {
+  test('weekday, month and day', () => {
+    expect(formatLongDate(new Date(2026, 10, 13, 20, 0))).toBe('Friday, November 13');
   });
 });
