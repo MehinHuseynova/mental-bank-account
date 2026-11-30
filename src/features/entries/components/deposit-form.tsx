@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { Alert, KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/ui/app-text';
 import { IconButton } from '@/components/ui/icon-button';
@@ -10,7 +10,7 @@ import { entriesCopy } from '@/features/entries/copy';
 import { useTodayEntry } from '@/features/entries/hooks/use-today-entry';
 import { formatLongDate } from '@/lib/dates';
 import { EntryLockedError, type EspTexts } from '@/lib/storage/entries';
-import { colors, layout, sizes, spacing } from '@/theme';
+import { colors, layout, maxFontScale, sizes, spacing } from '@/theme';
 
 const FIELDS = ['effort', 'success', 'progress'] as const;
 
@@ -24,6 +24,9 @@ type DepositFormProps = {
 /** Today's deposit: one text each for Effort, Success and Progress. Edits today's entry if it exists. */
 export function DepositForm({ onClose, onSaveFailed }: DepositFormProps) {
   const { openedAt, entry, loadFailed, save } = useTodayEntry();
+  // Insets from the hook, not <SafeAreaView>: inside a fullScreenModal the native
+  // SafeAreaView measured 0, so the title ran under the status bar.
+  const insets = useSafeAreaInsets();
   // Blocks a second tap on Deposit while saving/closing. A ref (not state) because the
   // second tap can arrive before React re-renders; a ref changes immediately.
   const savingRef = useRef(false);
@@ -68,13 +71,27 @@ export function DepositForm({ onClose, onSaveFailed }: DepositFormProps) {
   };
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <View
+      style={[
+        styles.root,
+        {
+          paddingTop: insets.top,
+          paddingBottom: insets.bottom,
+          paddingLeft: insets.left,
+          paddingRight: insets.right,
+        },
+      ]}
+    >
       {/* "padding" lifts the button above the keyboard on iOS. */}
       <KeyboardAvoidingView behavior="padding" style={styles.flex}>
         <View style={styles.header}>
           <View style={styles.headerText}>
-            <AppText variant="title">{entriesCopy.depositTitle}</AppText>
-            <AppText color="textMuted">{formatLongDate(openedAt)}</AppText>
+            <AppText variant="title" maxFontSizeMultiplier={maxFontScale.pinnedHeader}>
+              {entriesCopy.depositTitle}
+            </AppText>
+            <AppText color="textMuted" maxFontSizeMultiplier={maxFontScale.pinnedHeader}>
+              {formatLongDate(openedAt)}
+            </AppText>
           </View>
           <IconButton symbol="xmark" accessibilityLabel={entriesCopy.close} onPress={onClose} />
         </View>
@@ -113,12 +130,12 @@ export function DepositForm({ onClose, onSaveFailed }: DepositFormProps) {
           </>
         )}
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
+  root: {
     flex: 1,
     backgroundColor: colors.background,
   },
