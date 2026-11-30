@@ -3,7 +3,7 @@ import { StyleSheet, TextInput, View } from 'react-native';
 import { AppText } from '@/components/ui/app-text';
 import { Card } from '@/components/ui/card';
 import { IconTile } from '@/components/ui/icon-tile';
-import { colors, radii, sizes, spacing, textStyles } from '@/theme';
+import { colors, maxFontScale, radii, sizes, spacing, textStyles } from '@/theme';
 
 type EspInputCardProps = {
   letter: string;
@@ -30,7 +30,11 @@ export function EspInputCard({
     <Card style={styles.card}>
       <View style={styles.header}>
         <IconTile backgroundColor={tone.background} size="small">
-          <AppText variant="tileLetterSmall" style={{ color: tone.foreground }}>
+          <AppText
+            variant="tileLetterSmall"
+            maxFontSizeMultiplier={maxFontScale.tile}
+            style={{ color: tone.foreground }}
+          >
             {letter}
           </AppText>
         </IconTile>

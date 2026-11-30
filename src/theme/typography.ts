@@ -42,3 +42,15 @@ export const textStyles = {
 } as const satisfies Record<string, TextStyle>;
 
 export type TextVariant = keyof typeof textStyles;
+
+/**
+ * Caps for Dynamic Type (`maxFontSizeMultiplier`) on text that sits in a fixed spot.
+ * Content text scales freely; these keep a pinned header or a fixed-size tile from
+ * filling the screen or overflowing at the largest accessibility sizes.
+ */
+export const maxFontScale = {
+  /** A screen title and date that stay pinned above scrolling content. */
+  pinnedHeader: 1.5,
+  /** A letter inside a fixed-size tile. */
+  tile: 1.2,
+} as const;
