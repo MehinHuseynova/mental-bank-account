@@ -7,6 +7,13 @@ export const entriesCopy = {
   depositButton: 'Deposit',
   boostButton: 'I need a boost',
   close: 'Close',
+  /** Alert when ✕ is tapped with unsaved changes. */
+  discardChanges: {
+    title: 'Discard changes?',
+    message: "What you've written won't be saved.",
+    keepEditing: 'Keep editing',
+    discard: 'Discard',
+  },
   /** Alert when saving fails because midnight passed while the form was open. */
   dayEnded: {
     title: 'This day has ended',

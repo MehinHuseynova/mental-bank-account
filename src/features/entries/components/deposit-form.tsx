@@ -7,6 +7,7 @@ import { IconButton } from '@/components/ui/icon-button';
 import { PrimaryButton } from '@/components/ui/primary-button';
 import { EspInputCard } from '@/features/entries/components/esp-input-card';
 import { entriesCopy } from '@/features/entries/copy';
+import { hasUnsavedChanges } from '@/features/entries/has-unsaved-changes';
 import { useTodayEntry } from '@/features/entries/hooks/use-today-entry';
 import { formatLongDate } from '@/lib/dates';
 import { EntryLockedError, type EspTexts } from '@/lib/storage/entries';
@@ -30,14 +31,28 @@ export function DepositForm({ onClose, onSaveFailed }: DepositFormProps) {
   // Blocks a second tap on Deposit while saving/closing. A ref (not state) because the
   // second tap can arrive before React re-renders; a ref changes immediately.
   const savingRef = useRef(false);
-  const [texts, setTexts] = useState<EspTexts>(() => ({
+  // What the form opened with, kept to tell whether anything changed.
+  const [initialTexts] = useState<EspTexts>(() => ({
     effort: entry?.effort ?? '',
     success: entry?.success ?? '',
     progress: entry?.progress ?? '',
   }));
+  const [texts, setTexts] = useState(initialTexts);
 
   // A deposit is Effort + Success + Progress: all three need text.
   const canSave = FIELDS.every((field) => texts[field].trim() !== '');
+
+  // ✕ closes right away unless something would be lost; then it asks first.
+  const handleClose = () => {
+    if (!hasUnsavedChanges(initialTexts, texts)) {
+      onClose();
+      return;
+    }
+    Alert.alert(entriesCopy.discardChanges.title, entriesCopy.discardChanges.message, [
+      { text: entriesCopy.discardChanges.keepEditing, style: 'cancel' },
+      { text: entriesCopy.discardChanges.discard, style: 'destructive', onPress: onClose },
+    ]);
+  };
 
   const handleSave = () => {
     if (savingRef.current) {
@@ -93,7 +108,7 @@ export function DepositForm({ onClose, onSaveFailed }: DepositFormProps) {
               {formatLongDate(openedAt)}
             </AppText>
           </View>
-          <IconButton symbol="xmark" accessibilityLabel={entriesCopy.close} onPress={onClose} />
+          <IconButton symbol="xmark" accessibilityLabel={entriesCopy.close} onPress={handleClose} />
         </View>
 
         {loadFailed ? (
