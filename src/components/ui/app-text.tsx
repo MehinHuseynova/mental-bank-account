@@ -20,6 +20,7 @@ const defaultColor: Record<TextVariant, ColorToken> = {
   tileLetterSmall: 'textPrimary',
   label: 'textSecondary',
   caption: 'primary',
+  stat: 'textPrimary',
 };
 
 /** The only text component screens should use, so every text uses the theme's type scale. */

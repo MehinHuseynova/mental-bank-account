@@ -1,22 +1,6 @@
-import { Link } from 'expo-router';
+import { TodayScreen } from '@/features/entries/components/today-screen';
 
-import { AppText } from '@/components/ui/app-text';
-import { Screen } from '@/components/ui/screen';
-import { TextButton } from '@/components/ui/text-button';
-import { entriesCopy } from '@/features/entries/copy';
-
-/** Today. Placeholder until the Today ticket. */
-export default function TodayScreen() {
-  return (
-    <Screen>
-      <AppText variant="title">{entriesCopy.today}</AppText>
-      <AppText>{entriesCopy.placeholder}</AppText>
-      <Link href="/deposit" asChild>
-        <TextButton label={entriesCopy.makeDeposit} />
-      </Link>
-      <Link href="/boost" asChild>
-        <TextButton label={entriesCopy.boostButton} />
-      </Link>
-    </Screen>
-  );
+/** Today tab. The screen itself lives in features/entries (routes stay thin). */
+export default function TodayRoute() {
+  return <TodayScreen />;
 }

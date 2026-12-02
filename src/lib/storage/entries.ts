@@ -32,6 +32,21 @@ export function getEntry(date: string): Entry | null {
   return getDatabase().getFirstSync<Entry>(`${SELECT_ENTRY} WHERE date = ?`, date);
 }
 
+/**
+ * How many days have a deposit: all of them, or only from `fromDate` (a date key) on.
+ * Date keys sort like dates (`YYYY-MM-DD`), so `date >= ?` is a correct day comparison.
+ */
+export function countEntries(fromDate?: string): number {
+  const row =
+    fromDate === undefined
+      ? getDatabase().getFirstSync<{ count: number }>('SELECT COUNT(*) AS count FROM entries')
+      : getDatabase().getFirstSync<{ count: number }>(
+          'SELECT COUNT(*) AS count FROM entries WHERE date >= ?',
+          fromDate,
+        );
+  return row?.count ?? 0;
+}
+
 /** Every deposit, newest day first. */
 export function listEntries(): Entry[] {
   return getDatabase().getAllSync<Entry>(`${SELECT_ENTRY} ORDER BY date DESC`);

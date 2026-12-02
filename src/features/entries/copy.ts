@@ -7,6 +7,27 @@ export const entriesCopy = {
   depositButton: 'Deposit',
   boostButton: 'I need a boost',
   close: 'Close',
+  /** Today: greeting by part of the day (see getGreetingPeriod). */
+  greeting: {
+    morning: 'Good morning',
+    afternoon: 'Good afternoon',
+    evening: 'Good evening',
+  },
+  /** Today: the card with the brain. */
+  balance: {
+    lastDays: (count: number, days: number) => `${count} of the last ${days} days`,
+    caption: (total: number) => `Each light is a day you made a deposit · ${total} in total`,
+  },
+  /** Today: the green card, before and after today's deposit. */
+  todayOpen: {
+    title: "Today's deposit is open",
+    body: 'One Effort, one Success, one Progress. Open until midnight.',
+  },
+  todayDone: {
+    title: "Today's deposit is made ✓",
+    body: 'Three good things, saved. You can still edit it until midnight.',
+    button: "Edit today's deposit",
+  },
   /** Alert when ✕ is tapped with unsaved changes. */
   discardChanges: {
     title: 'Discard changes?',

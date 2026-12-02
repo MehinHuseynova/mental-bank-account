@@ -1,6 +1,8 @@
 import {
+  firstDayOfLastDays,
   formatLongDate,
   formatTime,
+  getGreetingPeriod,
   getTimeParts,
   parseTimeKey,
   stepHour,
@@ -147,5 +149,45 @@ describe('todayKey', () => {
 describe('formatLongDate', () => {
   test('weekday, month and day', () => {
     expect(formatLongDate(new Date(2026, 10, 13, 20, 0))).toBe('Friday, November 13');
+  });
+});
+
+describe('getGreetingPeriod', () => {
+  const at = (hour: number, minute = 0) => new Date(2026, 10, 30, hour, minute);
+
+  test.each([
+    [5, 0, 'morning'],
+    [11, 59, 'morning'],
+    [12, 0, 'afternoon'],
+    [17, 59, 'afternoon'],
+    [18, 0, 'evening'],
+    [23, 59, 'evening'],
+    [0, 30, 'evening'],
+    [4, 59, 'evening'],
+  ])('%i:%i is %s', (hour, minute, period) => {
+    expect(getGreetingPeriod(at(hour, minute))).toBe(period);
+  });
+});
+
+describe('firstDayOfLastDays', () => {
+  test('30 days, today included', () => {
+    expect(firstDayOfLastDays(30, new Date(2026, 10, 30, 21, 0))).toBe('2026-11-01');
+  });
+
+  test('1 day is just today', () => {
+    expect(firstDayOfLastDays(1, new Date(2026, 10, 30, 0, 5))).toBe('2026-11-30');
+  });
+
+  test('crosses into the previous month and year', () => {
+    expect(firstDayOfLastDays(30, new Date(2027, 0, 10, 8, 0))).toBe('2026-12-12');
+  });
+
+  test('leap year February', () => {
+    expect(firstDayOfLastDays(30, new Date(2028, 2, 1, 12, 0))).toBe('2028-02-01');
+  });
+
+  test('across the spring daylight-saving change, just after midnight', () => {
+    // Clocks jump forward on 2026-03-29 in Europe; the day count must not drift.
+    expect(firstDayOfLastDays(30, new Date(2026, 3, 10, 0, 30))).toBe('2026-03-12');
   });
 });

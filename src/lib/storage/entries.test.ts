@@ -1,5 +1,11 @@
 import { getDatabase } from '@/lib/storage/database';
-import { EntryLockedError, getEntry, listEntries, saveEntry } from '@/lib/storage/entries';
+import {
+  countEntries,
+  EntryLockedError,
+  getEntry,
+  listEntries,
+  saveEntry,
+} from '@/lib/storage/entries';
 
 jest.mock('expo-sqlite', () => jest.requireActual('@/lib/storage/testing/fake-expo-sqlite'));
 
@@ -111,5 +117,29 @@ describe('listEntries', () => {
     saveEntry('2027-01-01', texts('new year'), at(2027, 1, 1));
 
     expect(listEntries().map((entry) => entry.date)).toEqual(['2027-01-01', '2026-12-31']);
+  });
+});
+
+describe('countEntries', () => {
+  test('0 when there are no deposits', () => {
+    expect(countEntries()).toBe(0);
+    expect(countEntries('2026-11-01')).toBe(0);
+  });
+
+  test('counts all days, or only from a day on (that day included)', () => {
+    saveEntry('2026-10-31', texts('before'), at(2026, 10, 31));
+    saveEntry('2026-11-01', texts('first day'), at(2026, 11, 1));
+    saveEntry('2026-11-30', texts('today'), at(2026, 11, 30));
+
+    expect(countEntries()).toBe(3);
+    expect(countEntries('2026-11-01')).toBe(2);
+    expect(countEntries('2026-12-01')).toBe(0);
+  });
+
+  test('editing today does not count twice', () => {
+    saveEntry('2026-11-30', texts('first'), at(2026, 11, 30, 9));
+    saveEntry('2026-11-30', texts('second'), at(2026, 11, 30, 22));
+
+    expect(countEntries()).toBe(1);
   });
 });
