@@ -39,6 +39,8 @@ export const textStyles = {
   label: { fontFamily: fonts.bold, fontSize: 14, lineHeight: 18 },
   /** Tiny bold text, e.g. "Today" inside a day circle. */
   caption: { fontFamily: fonts.bold, fontSize: 11, lineHeight: 14 },
+  /** A big number line, e.g. "24 of the last 30 days" on Today. */
+  stat: { fontFamily: fonts.extraBold, fontSize: 22, lineHeight: 28 },
 } as const satisfies Record<string, TextStyle>;
 
 export type TextVariant = keyof typeof textStyles;
@@ -49,8 +51,11 @@ export type TextVariant = keyof typeof textStyles;
  * filling the screen or overflowing at the largest accessibility sizes.
  */
 export const maxFontScale = {
-  /** A screen title and date that stay pinned above scrolling content. */
-  pinnedHeader: 1.5,
+  /**
+   * Big screen titles (and a header pinned above scrolling content). Past ~1.5× they
+   * break mid-word ("Good morni / ng") or fill the screen.
+   */
+  title: 1.5,
   /** A letter inside a fixed-size tile. */
   tile: 1.2,
 } as const;

@@ -101,10 +101,10 @@ export function DepositForm({ onClose, onSaveFailed }: DepositFormProps) {
       <KeyboardAvoidingView behavior="padding" style={styles.flex}>
         <View style={styles.header}>
           <View style={styles.headerText}>
-            <AppText variant="title" maxFontSizeMultiplier={maxFontScale.pinnedHeader}>
+            <AppText variant="title" maxFontSizeMultiplier={maxFontScale.title}>
               {entriesCopy.depositTitle}
             </AppText>
-            <AppText color="textMuted" maxFontSizeMultiplier={maxFontScale.pinnedHeader}>
+            <AppText color="textMuted" maxFontSizeMultiplier={maxFontScale.title}>
               {formatLongDate(openedAt)}
             </AppText>
           </View>

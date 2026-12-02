@@ -110,3 +110,31 @@ export function parseTimeKey(key: string): TimeOfDay | null {
 export function formatLongDate(date: Date): string {
   return date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
 }
+
+/** Part of the day, for the greeting on Today. */
+export type GreetingPeriod = 'morning' | 'afternoon' | 'evening';
+
+/**
+ * Morning from 05:00, afternoon from 12:00, evening from 18:00. After midnight it stays
+ * "evening" until 05:00: a deposit made at 00:30 is still part of the evening routine,
+ * and "Good night" would sound like a goodbye.
+ */
+export function getGreetingPeriod(now: Date = new Date()): GreetingPeriod {
+  const hour = now.getHours();
+  if (hour >= 5 && hour < 12) {
+    return 'morning';
+  }
+  if (hour >= 12 && hour < 18) {
+    return 'afternoon';
+  }
+  return 'evening';
+}
+
+/**
+ * The date key of the first day in "the last `days` days", today included:
+ * with days = 30 on 2026-11-30 that is 2026-11-01. Built with the Date constructor
+ * (day − n), which handles month ends, leap years and daylight-saving changes.
+ */
+export function firstDayOfLastDays(days: number, now: Date = new Date()): string {
+  return toDateKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() - (days - 1)));
+}

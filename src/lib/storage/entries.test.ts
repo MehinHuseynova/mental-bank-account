@@ -1,5 +1,12 @@
 import { getDatabase } from '@/lib/storage/database';
-import { EntryLockedError, getEntry, listEntries, saveEntry } from '@/lib/storage/entries';
+import {
+  countEntries,
+  countEntriesBetween,
+  EntryLockedError,
+  getEntry,
+  listEntries,
+  saveEntry,
+} from '@/lib/storage/entries';
 
 jest.mock('expo-sqlite', () => jest.requireActual('@/lib/storage/testing/fake-expo-sqlite'));
 
@@ -111,5 +118,49 @@ describe('listEntries', () => {
     saveEntry('2027-01-01', texts('new year'), at(2027, 1, 1));
 
     expect(listEntries().map((entry) => entry.date)).toEqual(['2027-01-01', '2026-12-31']);
+  });
+});
+
+describe('countEntries', () => {
+  test('0 when there are no deposits', () => {
+    expect(countEntries()).toBe(0);
+  });
+
+  test('counts every day with a deposit', () => {
+    saveEntry('2026-10-31', texts('before'), at(2026, 10, 31));
+    saveEntry('2026-11-01', texts('first day'), at(2026, 11, 1));
+    saveEntry('2026-11-30', texts('today'), at(2026, 11, 30));
+
+    expect(countEntries()).toBe(3);
+  });
+
+  test('editing today does not count twice', () => {
+    saveEntry('2026-11-30', texts('first'), at(2026, 11, 30, 9));
+    saveEntry('2026-11-30', texts('second'), at(2026, 11, 30, 22));
+
+    expect(countEntries()).toBe(1);
+  });
+});
+
+describe('countEntriesBetween', () => {
+  test('0 when there are no deposits', () => {
+    expect(countEntriesBetween('2026-11-01', '2026-11-30')).toBe(0);
+  });
+
+  test('counts only days in the range, both ends included', () => {
+    saveEntry('2026-10-31', texts('before'), at(2026, 10, 31));
+    saveEntry('2026-11-01', texts('first day'), at(2026, 11, 1));
+    saveEntry('2026-11-30', texts('last day'), at(2026, 11, 30));
+    saveEntry('2026-12-01', texts('after'), at(2026, 12, 1));
+
+    expect(countEntriesBetween('2026-11-01', '2026-11-30')).toBe(2);
+    expect(countEntriesBetween('2026-12-02', '2026-12-31')).toBe(0);
+  });
+
+  test('a deposit dated after today (earlier timezone) is not counted', () => {
+    // Saved on Dec 3 in Tokyo; in New York it is still Dec 2.
+    saveEntry('2026-12-03', texts('tokyo'), at(2026, 12, 3));
+
+    expect(countEntriesBetween('2026-11-03', '2026-12-02')).toBe(0);
   });
 });

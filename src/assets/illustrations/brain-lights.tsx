@@ -51,12 +51,26 @@ const EMPTY: readonly (readonly [number, number])[] = [
   [86, 110],
 ];
 
+/**
+ * All 30 spots in fill order: the design's 24 lit ones first, then its 6 empty ones.
+ * So `litCount` 24 draws exactly the original design, and fewer lights leave the
+ * last spots empty.
+ */
+const SPOTS = [...LIT, ...EMPTY];
+
+/** How many lights the brain has (one per day of the last 30). */
+export const BRAIN_LIGHT_COUNT = SPOTS.length;
+
 type BrainLightsProps = {
   width: number;
+  /** How many lights are on (0–30). Defaults to the design's 24. */
+  litCount?: number;
 };
 
 /** Brain outline filled with coins ("lights"). Decorative: the text next to it explains it. */
-export function BrainLights({ width }: BrainLightsProps) {
+export function BrainLights({ width, litCount = LIT.length }: BrainLightsProps) {
+  const lit = SPOTS.slice(0, litCount);
+  const empty = SPOTS.slice(litCount);
   return (
     <Svg width={width} height={width * ASPECT_RATIO} viewBox="0 0 200 160">
       <Defs>
@@ -68,13 +82,13 @@ export function BrainLights({ width }: BrainLightsProps) {
       <Path d={BRAIN_PATH} fill={colors.illustrationFill} />
 
       <G clipPath="url(#brainClip)">
-        {LIT.map(([cx, cy]) => (
+        {lit.map(([cx, cy]) => (
           <G key={`lit-${cx}-${cy}`}>
             <Circle cx={cx} cy={cy} r={10} fill={colors.coinHalo} opacity={HALO_OPACITY} />
             <Circle cx={cx} cy={cy} r={5.5} fill={colors.coin} />
           </G>
         ))}
-        {EMPTY.map(([cx, cy]) => (
+        {empty.map(([cx, cy]) => (
           <Circle
             key={`empty-${cx}-${cy}`}
             cx={cx}
