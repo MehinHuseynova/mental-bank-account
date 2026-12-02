@@ -32,18 +32,27 @@ export function getEntry(date: string): Entry | null {
   return getDatabase().getFirstSync<Entry>(`${SELECT_ENTRY} WHERE date = ?`, date);
 }
 
+/** How many days have a deposit, ever. */
+export function countEntries(): number {
+  const row = getDatabase().getFirstSync<{ count: number }>(
+    'SELECT COUNT(*) AS count FROM entries',
+  );
+  return row?.count ?? 0;
+}
+
 /**
- * How many days have a deposit: all of them, or only from `fromDate` (a date key) on.
- * Date keys sort like dates (`YYYY-MM-DD`), so `date >= ?` is a correct day comparison.
+ * How many days from `fromDate` to `toDate` (date keys, both included) have a deposit.
+ * Date keys sort like dates (`YYYY-MM-DD`), so `BETWEEN` is a correct day comparison.
+ *
+ * The upper bound matters: after moving to an earlier timezone, a deposit can be dated
+ * "tomorrow" by the new local date, and it must not count toward the last N days.
  */
-export function countEntries(fromDate?: string): number {
-  const row =
-    fromDate === undefined
-      ? getDatabase().getFirstSync<{ count: number }>('SELECT COUNT(*) AS count FROM entries')
-      : getDatabase().getFirstSync<{ count: number }>(
-          'SELECT COUNT(*) AS count FROM entries WHERE date >= ?',
-          fromDate,
-        );
+export function countEntriesBetween(fromDate: string, toDate: string): number {
+  const row = getDatabase().getFirstSync<{ count: number }>(
+    'SELECT COUNT(*) AS count FROM entries WHERE date BETWEEN ? AND ?',
+    fromDate,
+    toDate,
+  );
   return row?.count ?? 0;
 }
 

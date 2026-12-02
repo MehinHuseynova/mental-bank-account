@@ -30,7 +30,11 @@ export function PrimaryButton({ label, icon, disabled, ...rest }: PrimaryButtonP
           tintColor={colors.onPrimary}
         />
       ) : null}
-      <AppText variant="button">{label}</AppText>
+      {/* flexShrink lets a long label wrap inside the button (Dynamic Type) instead of
+          being pushed past its edge by the icon. */}
+      <AppText variant="button" style={styles.label}>
+        {label}
+      </AppText>
     </Pressable>
   );
 }
@@ -45,6 +49,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: spacing[4],
+  },
+  label: {
+    flexShrink: 1,
+    textAlign: 'center',
   },
   pressed: {
     opacity: 0.85,

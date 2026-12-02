@@ -24,9 +24,16 @@ export const entriesCopy = {
     body: 'One Effort, one Success, one Progress. Open until midnight.',
   },
   todayDone: {
-    title: "Today's deposit is made ✓",
+    title: "Today's deposit is made",
+    /** Shown after the title; decorative, so VoiceOver skips it. */
+    mark: '✓',
     body: 'Three good things, saved. You can still edit it until midnight.',
     button: "Edit today's deposit",
+  },
+  /** Today: shown instead of the balance and deposit cards when storage can't be read. */
+  summaryLoadFailed: {
+    title: "Couldn't load your deposits",
+    message: 'Something went wrong reading your deposits. Close the app and try again.',
   },
   /** Alert when ✕ is tapped with unsaved changes. */
   discardChanges: {

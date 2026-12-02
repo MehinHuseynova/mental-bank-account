@@ -2,11 +2,15 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 
+import { BRAIN_LIGHT_COUNT } from '@/assets/illustrations/brain-lights';
 import { firstDayOfLastDays, todayKey } from '@/lib/dates';
-import { countEntries, getEntry } from '@/lib/storage/entries';
+import { countEntries, countEntriesBetween, getEntry } from '@/lib/storage/entries';
 
-/** Today's balance looks back this many days (today included). */
-export const SUMMARY_DAYS = 30;
+/**
+ * Today's balance looks back this many days (today included): one day per light in the
+ * brain, so the picture and the "N of the last 30 days" text always agree.
+ */
+export const SUMMARY_DAYS = BRAIN_LIGHT_COUNT;
 
 export type TodaySummary = {
   /** The moment the summary was read; Today's date and greeting come from it. */
@@ -16,23 +20,27 @@ export type TodaySummary = {
   lastDaysCount: number;
   /** Days with a deposit, ever. */
   totalCount: number;
+  /** True if storage couldn't be read; the numbers above are then not real. */
+  loadFailed: boolean;
 };
 
-/** Reads the numbers for Today. Never throws: a storage error shows as zeros, not a crash. */
+/** Reads the numbers for Today. Never throws: a storage error sets `loadFailed`. */
 function readSummary(): TodaySummary {
   const now = new Date();
+  const today = todayKey(now);
   try {
     return {
       now,
-      hasTodayDeposit: getEntry(todayKey(now)) !== null,
-      lastDaysCount: countEntries(firstDayOfLastDays(SUMMARY_DAYS, now)),
+      hasTodayDeposit: getEntry(today) !== null,
+      lastDaysCount: countEntriesBetween(firstDayOfLastDays(SUMMARY_DAYS, now), today),
       totalCount: countEntries(),
+      loadFailed: false,
     };
   } catch (error) {
     if (__DEV__) {
       console.warn('Reading the Today summary failed:', error);
     }
-    return { now, hasTodayDeposit: false, lastDaysCount: 0, totalCount: 0 };
+    return { now, hasTodayDeposit: false, lastDaysCount: 0, totalCount: 0, loadFailed: true };
   }
 }
 

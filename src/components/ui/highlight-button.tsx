@@ -10,14 +10,16 @@ type HighlightButtonProps = Omit<PressableProps, 'children' | 'style'> & {
   icon: SFSymbol;
 };
 
-/** Warm, pill-shaped button with a soft glow, centered under the content. */
-export function HighlightButton({ label, icon, ...rest }: HighlightButtonProps) {
+/** Warm, pill-shaped button with a soft glow, centered under the content. Faded while disabled. */
+export function HighlightButton({ label, icon, disabled, ...rest }: HighlightButtonProps) {
   return (
     <Pressable
       accessibilityRole="button"
       // The label alone: otherwise VoiceOver also reads the icon's name ("star, …").
       accessibilityLabel={label}
-      style={({ pressed }) => [styles.base, pressed && styles.pressed]}
+      accessibilityState={{ disabled: !!disabled }}
+      disabled={disabled}
+      style={({ pressed }) => [styles.base, pressed && styles.pressed, disabled && styles.disabled]}
       {...rest}
     >
       <SymbolView
@@ -26,7 +28,9 @@ export function HighlightButton({ label, icon, ...rest }: HighlightButtonProps) 
         weight="bold"
         tintColor={colors.onHighlight}
       />
-      <AppText variant="button" color="onHighlight">
+      {/* flexShrink lets a long label wrap inside the pill (Dynamic Type) instead of
+          being pushed past its edge by the icon. */}
+      <AppText variant="button" color="onHighlight" style={styles.label}>
         {label}
       </AppText>
     </Pressable>
@@ -45,7 +49,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: spacing[8],
   },
+  label: {
+    flexShrink: 1,
+    textAlign: 'center',
+  },
   pressed: {
     opacity: 0.85,
+  },
+  disabled: {
+    opacity: 0.4,
   },
 });

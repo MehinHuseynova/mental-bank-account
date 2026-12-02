@@ -17,7 +17,10 @@ export function TodayDepositCard({ done, onOpenDeposit }: TodayDepositCardProps)
   const copy = done ? entriesCopy.todayDone : entriesCopy.todayOpen;
   return (
     <View style={styles.card}>
-      <AppText variant="cardTitle">{copy.title}</AppText>
+      {/* The label leaves out the ✓, so VoiceOver doesn't read "check mark". */}
+      <AppText variant="cardTitle" accessibilityLabel={copy.title}>
+        {done ? `${copy.title} ${entriesCopy.todayDone.mark}` : copy.title}
+      </AppText>
       <AppText variant="cardText" color="textOnAccent">
         {copy.body}
       </AppText>
