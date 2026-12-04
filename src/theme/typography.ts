@@ -41,6 +41,12 @@ export const textStyles = {
   caption: { fontFamily: fonts.bold, fontSize: 11, lineHeight: 14 },
   /** A big number line, e.g. "24 of the last 30 days" on Today. */
   stat: { fontFamily: fonts.extraBold, fontSize: 22, lineHeight: 28 },
+  /** The letter inside the tiny tile of a past deposit. */
+  tileLetterTiny: { fontFamily: fonts.extraBold, fontSize: 14, lineHeight: 18 },
+  /** The day number in a calendar circle. */
+  calendarDay: { fontFamily: fonts.bold, fontSize: 16, lineHeight: 20 },
+  /** The E / S / P texts of a saved deposit. */
+  entryText: { fontFamily: fonts.regular, fontSize: 17, lineHeight: 23 },
 } as const satisfies Record<string, TextStyle>;
 
 export type TextVariant = keyof typeof textStyles;

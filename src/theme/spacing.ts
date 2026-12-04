@@ -19,6 +19,8 @@ export const spacing = {
 /** Corner radii (pt). */
 export const radii = {
   tile: 12,
+  /** The tiny letter tile in a past deposit. */
+  tileTiny: 8,
   button: 16,
   /** A box inside a card (e.g. the note under the week strip). */
   inner: 16,
@@ -34,6 +36,16 @@ export const sizes = {
   tile: 48,
   /** Smaller letter tile in the deposit form cards. */
   tileSmall: 36,
+  /** Tiny letter tile next to each text of a past deposit (All deposits.png). */
+  tileTiny: 26,
+  /** Deposits calendar: a day circle, and the height of one week row. */
+  calendarDay: 34,
+  calendarRow: 40,
+  /** Ring around today in the calendar, and the gap between ring and circle. */
+  calendarRingWidth: 2,
+  calendarRingGap: 2,
+  /** The small circles in the calendar legend. */
+  calendarLegendDot: 10,
   /** Round icon-only button (close). */
   iconButton: 44,
   /** Text field in a deposit card, before it grows with the text. */
