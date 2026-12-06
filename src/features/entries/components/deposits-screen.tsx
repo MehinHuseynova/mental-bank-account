@@ -10,7 +10,7 @@ import { MonthCalendar } from '@/features/entries/components/month-calendar';
 import { entriesCopy } from '@/features/entries/copy';
 import { useDeposits } from '@/features/entries/hooks/use-deposits';
 import { useOpenOnce } from '@/features/entries/hooks/use-open-once';
-import { todayKey } from '@/lib/dates';
+import { isSameDay, todayKey } from '@/lib/dates';
 import { colors, layout, maxFontScale, spacing } from '@/theme';
 
 const copy = entriesCopy.depositsScreen;
@@ -73,7 +73,7 @@ export function DepositsScreen() {
       data={entries}
       keyExtractor={(entry) => entry.date}
       ListHeaderComponent={header}
-      renderItem={({ item }) => <DepositCard entry={item} isToday={item.date === today} />}
+      renderItem={({ item }) => <DepositCard entry={item} isToday={isSameDay(item.date, today)} />}
     />
   );
 }

@@ -8,6 +8,7 @@ import { entriesCopy } from '@/features/entries/copy';
 import {
   formatLongDate,
   formatMonthName,
+  isSameDay,
   monthWeeks,
   parseDateKey,
   type CalendarDay,
@@ -46,7 +47,8 @@ export function MonthCalendar({ now, context }: MonthCalendarProps) {
       <View style={styles.row} accessibilityElementsHidden importantForAccessibility="no">
         {copy.weekdays.map((letter, i) => (
           <AppText
-            key={copy.weekdayNames[i]}
+            // The letters repeat (T, S), so the index is the key.
+            key={i}
             variant="label"
             color="textMuted"
             style={styles.weekday}
@@ -68,7 +70,7 @@ export function MonthCalendar({ now, context }: MonthCalendarProps) {
                 key={slot.key}
                 day={slot.day}
                 state={state}
-                isToday={slot.key === context.today}
+                isToday={isSameDay(slot.key, context.today)}
                 accessibilityLabel={`${formatLongDate(parseDateKey(slot.key))}, ${copy.dayStates[state]}`}
               />
             );

@@ -21,6 +21,8 @@ Measured from the onboarding PNGs in `Onboarding/`. Images are 2x exports of a 3
 | `effort` | bg `#E2EFEA` · fg `#2E6B5E` | E tile |
 | `success` | bg `#F6EDD8` · fg `#8A5A00` | S tile |
 | `progress` | bg `#E3ECF5` · fg `#2F5F8A` | P tile, moon tile |
+| `highlightSoft` | `#F6EDD8` | small "Boost" pill on Deposits (same as the S tile bg) |
+| `onHighlightSoft` | `#6E4800` | text and icon on `highlightSoft` |
 
 **Typography: Nunito.** Title ~34 pt ExtraBold · body ~17 pt Regular · eyebrow ~14 pt Bold uppercase, letter spacing ~2 · card title ~18 pt Bold · card text ~15 pt · button ~17 pt Bold · time digits ~40 pt ExtraBold.
 

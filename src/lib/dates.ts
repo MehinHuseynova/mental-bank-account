@@ -84,6 +84,21 @@ export function todayKey(now: Date = new Date()): string {
   return toDateKey(now);
 }
 
+/** True if both keys are the same day. */
+export function isSameDay(a: string, b: string): boolean {
+  return a === b;
+}
+
+/** True if day `a` comes before day `b`. Keys sort like dates (`YYYY-MM-DD`), so string order works. */
+export function isBeforeDay(a: string, b: string): boolean {
+  return a < b;
+}
+
+/** True if day `a` comes after day `b`. */
+export function isAfterDay(a: string, b: string): boolean {
+  return a > b;
+}
+
 /** 21:30 → "21:30". The storage format for a time of day: always 24h `HH:mm`. */
 export function toTimeKey(time: TimeOfDay): string {
   return `${pad2(time.hour)}:${pad2(time.minute)}`;

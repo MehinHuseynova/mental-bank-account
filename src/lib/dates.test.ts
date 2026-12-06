@@ -1,4 +1,7 @@
 import {
+  isAfterDay,
+  isBeforeDay,
+  isSameDay,
   firstDayOfLastDays,
   formatLongDate,
   formatMonthName,
@@ -243,5 +246,19 @@ describe('formatMonthName / formatShortDate', () => {
     const date = new Date(2026, 10, 13, 20, 0);
     expect(formatMonthName(date)).toBe('November');
     expect(formatShortDate(date)).toBe('Fri, Nov 13');
+  });
+});
+
+describe('day comparisons', () => {
+  test('isSameDay', () => {
+    expect(isSameDay('2026-11-13', '2026-11-13')).toBe(true);
+    expect(isSameDay('2026-11-13', '2026-11-14')).toBe(false);
+  });
+
+  test('isBeforeDay and isAfterDay work across months and years', () => {
+    expect(isBeforeDay('2026-11-30', '2026-12-01')).toBe(true);
+    expect(isAfterDay('2027-01-01', '2026-12-31')).toBe(true);
+    expect(isBeforeDay('2026-11-13', '2026-11-13')).toBe(false);
+    expect(isAfterDay('2026-11-13', '2026-11-13')).toBe(false);
   });
 });

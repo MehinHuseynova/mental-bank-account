@@ -1,4 +1,4 @@
-import type { CalendarDay } from '@/lib/dates';
+import { isAfterDay, isBeforeDay, isSameDay, type CalendarDay } from '@/lib/dates';
 
 /**
  * How a day looks in the Deposits calendar:
@@ -20,18 +20,21 @@ export type CalendarContext = {
   firstDepositDay: string | null;
 };
 
-/** Date keys sort like dates (`YYYY-MM-DD`), so plain string comparison orders days. */
+/**
+ * Future comes first: a deposit dated after today (after moving to an earlier timezone)
+ * shows as a future day, so the calendar agrees with summarizeMonth, which doesn't count it.
+ */
 export function getDayState(key: string, context: CalendarContext): DayState {
+  if (isAfterDay(key, context.today)) {
+    return 'future';
+  }
   if (context.depositedDays.has(key)) {
     return 'deposited';
   }
-  if (key > context.today) {
-    return 'future';
-  }
-  if (key === context.today) {
+  if (isSameDay(key, context.today)) {
     return 'open';
   }
-  if (context.firstDepositDay === null || key < context.firstDepositDay) {
+  if (context.firstDepositDay === null || isBeforeDay(key, context.firstDepositDay)) {
     return 'beforeStart';
   }
   return 'missed';
@@ -49,10 +52,6 @@ export function summarizeMonth(
   let deposited = 0;
   let counted = 0;
   for (const { key } of days) {
-    // A deposit dated after today (moved to an earlier timezone) doesn't count yet.
-    if (key > context.today) {
-      continue;
-    }
     const state = getDayState(key, context);
     if (state === 'deposited') {
       deposited++;

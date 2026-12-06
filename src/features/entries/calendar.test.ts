@@ -24,6 +24,10 @@ describe('getDayState', () => {
     expect(getDayState('2026-11-13', context(['2026-11-02']))).toBe('open');
   });
 
+  test('a deposit dated after today (earlier timezone) shows as future', () => {
+    expect(getDayState('2026-11-14', context(['2026-11-14'], '2026-11-13'))).toBe('future');
+  });
+
   test('with no deposits at all, past days are neutral', () => {
     expect(getDayState('2026-11-10', context([]))).toBe('beforeStart');
   });

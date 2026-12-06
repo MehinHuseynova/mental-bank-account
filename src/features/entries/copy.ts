@@ -85,11 +85,10 @@ export const entriesCopy = {
     boost: 'Boost',
     totalDays: (count: number) => `${count} ${count === 1 ? 'day' : 'days'} deposited`,
     /** Calendar card header: deposited days out of the days that count this month. */
-    monthCount: (deposited: number, counted: number) => `${deposited} of ${counted} days`,
+    monthCount: (deposited: number, counted: number) =>
+      `${deposited} of ${counted} ${counted === 1 ? 'day' : 'days'}`,
     /** Monday first (§7). */
     weekdays: ['M', 'T', 'W', 'T', 'F', 'S', 'S'],
-    /** Spoken weekday names, for VoiceOver (the single letters are ambiguous). */
-    weekdayNames: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
     legendDeposited: 'Deposited',
     legendMissed: 'Nothing deposited',
     /** VoiceOver label of a calendar day, e.g. "November 4, nothing deposited". */
