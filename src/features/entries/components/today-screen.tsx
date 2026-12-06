@@ -8,7 +8,7 @@ import { HighlightButton } from '@/components/ui/highlight-button';
 import { BalanceCard } from '@/features/entries/components/balance-card';
 import { TodayDepositCard } from '@/features/entries/components/today-deposit-card';
 import { entriesCopy } from '@/features/entries/copy';
-import { SUMMARY_DAYS, useTodaySummary } from '@/features/entries/hooks/use-today-summary';
+import { useTodaySummary } from '@/features/entries/hooks/use-today-summary';
 import { formatLongDate, getGreetingPeriod } from '@/lib/dates';
 import { colors, layout, maxFontScale, spacing } from '@/theme';
 
@@ -61,7 +61,7 @@ export function TodayScreen() {
         </Card>
       ) : (
         <>
-          <BalanceCard lastDaysCount={lastDaysCount} days={SUMMARY_DAYS} totalCount={totalCount} />
+          <BalanceCard totalCount={totalCount} lastDaysCount={lastDaysCount} />
           <TodayDepositCard done={hasTodayDeposit} onOpenDeposit={() => openOnce('/deposit')} />
         </>
       )}

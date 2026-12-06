@@ -54,6 +54,7 @@ Later ideas (not MVP): streaks, export, German/English, App Store release.
 - There is no backlog file. **We define each ticket together in the conversation** when we start it: look at the relevant design, propose a short plan, wait for my OK, then build. One ticket at a time; don't plan future features ahead unless I ask.
 - Keep changes small and focused on the current ticket. No unrequested extras.
 - Before saying a ticket is done: run `npx expo lint` and `npx tsc --noEmit`, and tell me what to check on my phone.
+- After every change to a screen or to app behavior, test it in the iOS Simulator before reporting back: open the screen, take a screenshot, compare it with the design in `design/`, and try the flow (taps, saving, edge cases). Fix what doesn't match, then tell me what you checked and what I should still check on my phone.
 - One branch per ticket, then a pull request (see ARCHITECTURE.md §13). Commit when I agree, with a clear message. Never push without asking.
 - Sometimes I'll write the code myself and ask you to review it. Then review it honestly; don't rewrite it.
 

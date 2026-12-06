@@ -39,8 +39,8 @@ export const textStyles = {
   label: { fontFamily: fonts.bold, fontSize: 14, lineHeight: 18 },
   /** Tiny bold text, e.g. "Today" inside a day circle. */
   caption: { fontFamily: fonts.bold, fontSize: 11, lineHeight: 14 },
-  /** A big number line, e.g. "24 of the last 30 days" on Today. */
-  stat: { fontFamily: fonts.extraBold, fontSize: 22, lineHeight: 28 },
+  /** The big balance number on Today ("42"). */
+  balance: { fontFamily: fonts.extraBold, fontSize: 60, lineHeight: 62 },
 } as const satisfies Record<string, TextStyle>;
 
 export type TextVariant = keyof typeof textStyles;
