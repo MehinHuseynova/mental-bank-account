@@ -20,10 +20,10 @@ const defaultColor: Record<TextVariant, ColorToken> = {
   tileLetterSmall: 'textPrimary',
   label: 'textSecondary',
   caption: 'primary',
-  stat: 'textPrimary',
   tileLetterTiny: 'textPrimary',
   calendarDay: 'textPrimary',
   entryText: 'textPrimary',
+  balance: 'primary',
 };
 
 /** The only text component screens should use, so every text uses the theme's type scale. */

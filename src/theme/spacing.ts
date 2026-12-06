@@ -59,8 +59,10 @@ export const sizes = {
   ringWidth: 3,
   /** Circle behind the onboarding illustration. */
   illustration: 260,
-  /** Brain illustration inside the balance card on Today. */
-  brainCard: 176,
+  /** Circle behind the brain in the balance card on Today. */
+  balanceCircle: 140,
+  /** Brain illustration inside that circle. */
+  brainCard: 112,
   icon: { small: 14, regular: 16, large: 20 },
 } as const;
 

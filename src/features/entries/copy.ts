@@ -13,10 +13,11 @@ export const entriesCopy = {
     afternoon: 'Good afternoon',
     evening: 'Good evening',
   },
-  /** Today: the card with the brain. */
+  /** Today: the balance card with the brain. */
   balance: {
-    lastDays: (count: number, days: number) => `${count} of the last ${days} days`,
-    caption: (total: number) => `Each light is a day you made a deposit · ${total} in total`,
+    label: 'Your balance',
+    unit: (count: number) => (count === 1 ? 'deposit' : 'deposits'),
+    caption: 'Each light is a deposit',
   },
   /** Today: the green card, before and after today's deposit. */
   todayOpen: {

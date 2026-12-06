@@ -6,11 +6,8 @@ import { BRAIN_LIGHT_COUNT } from '@/assets/illustrations/brain-lights';
 import { firstDayOfLastDays, todayKey } from '@/lib/dates';
 import { countEntries, countEntriesBetween, getEntry } from '@/lib/storage/entries';
 
-/**
- * Today's balance looks back this many days (today included): one day per light in the
- * brain, so the picture and the "N of the last 30 days" text always agree.
- */
-export const SUMMARY_DAYS = BRAIN_LIGHT_COUNT;
+/** The brain's lights look back this many days (today included): one light per day. */
+const SUMMARY_DAYS = BRAIN_LIGHT_COUNT;
 
 export type TodaySummary = {
   /** The moment the summary was read; Today's date and greeting come from it. */

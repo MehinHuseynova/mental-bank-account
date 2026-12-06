@@ -7,7 +7,7 @@ import { LoadFailedCard } from '@/features/entries/components/load-failed-card';
 import { TodayDepositCard } from '@/features/entries/components/today-deposit-card';
 import { entriesCopy } from '@/features/entries/copy';
 import { useOpenOnce } from '@/features/entries/hooks/use-open-once';
-import { SUMMARY_DAYS, useTodaySummary } from '@/features/entries/hooks/use-today-summary';
+import { useTodaySummary } from '@/features/entries/hooks/use-today-summary';
 import { formatLongDate, getGreetingPeriod } from '@/lib/dates';
 import { colors, layout, maxFontScale, spacing } from '@/theme';
 
@@ -41,7 +41,7 @@ export function TodayScreen() {
         <LoadFailedCard />
       ) : (
         <>
-          <BalanceCard lastDaysCount={lastDaysCount} days={SUMMARY_DAYS} totalCount={totalCount} />
+          <BalanceCard totalCount={totalCount} lastDaysCount={lastDaysCount} />
           <TodayDepositCard done={hasTodayDeposit} onOpenDeposit={() => openOnce('/deposit')} />
         </>
       )}
