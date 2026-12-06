@@ -1,7 +1,12 @@
 import {
+  addMonths,
+  formatMonthYear,
   isAfterDay,
   isBeforeDay,
+  isDayInMonth,
+  isMonthBefore,
   isSameDay,
+  startOfMonth,
   firstDayOfLastDays,
   formatLongDate,
   formatMonthName,
@@ -260,5 +265,52 @@ describe('day comparisons', () => {
     expect(isAfterDay('2027-01-01', '2026-12-31')).toBe(true);
     expect(isBeforeDay('2026-11-13', '2026-11-13')).toBe(false);
     expect(isAfterDay('2026-11-13', '2026-11-13')).toBe(false);
+  });
+});
+
+describe('month navigation helpers', () => {
+  test('startOfMonth is the 1st at midnight', () => {
+    expect(startOfMonth(new Date(2026, 11, 6, 15, 30))).toEqual(new Date(2026, 11, 1));
+  });
+
+  test('addMonths wraps the year in both directions', () => {
+    expect(addMonths(new Date(2026, 11, 6), 1)).toEqual(new Date(2027, 0, 1));
+    expect(addMonths(new Date(2027, 0, 15), -1)).toEqual(new Date(2026, 11, 1));
+  });
+
+  test('addMonths from the 31st does not skip February', () => {
+    expect(addMonths(new Date(2027, 0, 31), 1)).toEqual(new Date(2027, 1, 1));
+  });
+
+  test('isMonthBefore ignores the day and compares across years', () => {
+    expect(isMonthBefore(new Date(2026, 10, 30), new Date(2026, 11, 1))).toBe(true);
+    expect(isMonthBefore(new Date(2026, 11, 31), new Date(2026, 11, 1))).toBe(false);
+    expect(isMonthBefore(new Date(2026, 11, 1), new Date(2027, 0, 1))).toBe(true);
+  });
+
+  test('isDayInMonth', () => {
+    expect(isDayInMonth('2026-12-31', new Date(2026, 11, 1))).toBe(true);
+    expect(isDayInMonth('2027-12-01', new Date(2026, 11, 1))).toBe(false);
+    expect(isDayInMonth('2026-11-30', new Date(2026, 11, 1))).toBe(false);
+  });
+
+  test('formatMonthYear', () => {
+    expect(formatMonthYear(new Date(2026, 11, 6))).toBe('December 2026');
+  });
+
+  test.each([
+    [2027, 1, 28], // February, common year
+    [2028, 1, 29], // February, leap year
+    [2026, 3, 30], // April
+    [2026, 11, 31], // December
+  ])('monthWeeks(%i, month %i) has %i days', (year, month, days) => {
+    const count = monthWeeks(new Date(year, month, 1))
+      .flat()
+      .filter((day) => day !== null).length;
+    expect(count).toBe(days);
+  });
+
+  test('monthWeeks puts the 1st under the right weekday (Feb 2027 starts on a Monday)', () => {
+    expect(monthWeeks(new Date(2027, 1, 1))[0][0]?.day).toBe(1);
   });
 });

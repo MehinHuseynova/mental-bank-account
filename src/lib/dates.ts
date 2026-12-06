@@ -199,3 +199,32 @@ export function formatMonthName(date: Date): string {
 export function formatShortDate(date: Date): string {
   return date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
 }
+
+/** The first day of the month of `date`, at 00:00. Identifies a month in the calendar. */
+export function startOfMonth(date: Date): Date {
+  return new Date(date.getFullYear(), date.getMonth(), 1);
+}
+
+/**
+ * The first day of the month `months` months after `date` (negative goes back).
+ * Built with the Date constructor, which wraps the year (Jan − 1 → Dec of the year before).
+ * Always the 1st, so moving on from Jan 31 never skips February.
+ */
+export function addMonths(date: Date, months: number): Date {
+  return new Date(date.getFullYear(), date.getMonth() + months, 1);
+}
+
+/** True if month `a` comes before month `b` (the day of the month is ignored). */
+export function isMonthBefore(a: Date, b: Date): boolean {
+  return a.getFullYear() * 12 + a.getMonth() < b.getFullYear() * 12 + b.getMonth();
+}
+
+/** True if the date key (`YYYY-MM-DD`) is a day in the month of `month`. */
+export function isDayInMonth(key: string, month: Date): boolean {
+  return key.startsWith(`${month.getFullYear()}-${pad2(month.getMonth() + 1)}-`);
+}
+
+/** "December 2026". English (US) for now, like formatLongDate. */
+export function formatMonthYear(date: Date): string {
+  return date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+}

@@ -1,4 +1,11 @@
-import { isAfterDay, isBeforeDay, isSameDay, type CalendarDay } from '@/lib/dates';
+import {
+  isAfterDay,
+  isBeforeDay,
+  isDayInMonth,
+  isMonthBefore,
+  isSameDay,
+  parseDateKey,
+} from '@/lib/dates';
 
 /**
  * How a day looks in the Deposits calendar:
@@ -40,25 +47,22 @@ export function getDayState(key: string, context: CalendarContext): DayState {
   return 'missed';
 }
 
+/** How many deposits a month has. A deposit dated after today (timezone change) doesn't count yet. */
+export function countMonthDeposits(dates: readonly string[], month: Date, today: string): number {
+  return dates.filter((key) => isDayInMonth(key, month) && !isAfterDay(key, today)).length;
+}
+
 /**
- * The "11 of 13 days" numbers for a month: deposited days, out of the days that count
- * (deposited or missed). Today counts only once deposited, so an open evening isn't a
- * miss yet; days before the first deposit and future days don't count.
+ * Whether the calendar's arrows work for `month`: back as far as the month of the first
+ * deposit, forward up to the current month (no future months). Without deposits, neither.
  */
-export function summarizeMonth(
-  days: readonly CalendarDay[],
-  context: CalendarContext,
-): { deposited: number; counted: number } {
-  let deposited = 0;
-  let counted = 0;
-  for (const { key } of days) {
-    const state = getDayState(key, context);
-    if (state === 'deposited') {
-      deposited++;
-      counted++;
-    } else if (state === 'missed') {
-      counted++;
-    }
-  }
-  return { deposited, counted };
+export function getMonthNavigation(
+  month: Date,
+  firstDepositDay: string | null,
+  now: Date,
+): { canGoBack: boolean; canGoForward: boolean } {
+  return {
+    canGoBack: firstDepositDay !== null && isMonthBefore(parseDateKey(firstDepositDay), month),
+    canGoForward: isMonthBefore(month, now),
+  };
 }
