@@ -6,7 +6,6 @@ import {
   isDayInMonth,
   isMonthBefore,
   isSameDay,
-  startOfMonth,
   firstDayOfLastDays,
   formatLongDate,
   formatMonthName,
@@ -269,10 +268,6 @@ describe('day comparisons', () => {
 });
 
 describe('month navigation helpers', () => {
-  test('startOfMonth is the 1st at midnight', () => {
-    expect(startOfMonth(new Date(2026, 11, 6, 15, 30))).toEqual(new Date(2026, 11, 1));
-  });
-
   test('addMonths wraps the year in both directions', () => {
     expect(addMonths(new Date(2026, 11, 6), 1)).toEqual(new Date(2027, 0, 1));
     expect(addMonths(new Date(2027, 0, 15), -1)).toEqual(new Date(2026, 11, 1));

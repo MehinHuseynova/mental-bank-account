@@ -4,26 +4,14 @@ import { FlatList, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/app-text';
 import { PillButton } from '@/components/ui/pill-button';
-import {
-  countMonthDeposits,
-  getMonthNavigation,
-  type CalendarContext,
-} from '@/features/entries/calendar';
+import { getMonthNavigation, type CalendarContext } from '@/features/entries/calendar';
 import { DepositCard } from '@/features/entries/components/deposit-card';
 import { LoadFailedCard } from '@/features/entries/components/load-failed-card';
 import { MonthCalendar } from '@/features/entries/components/month-calendar';
 import { entriesCopy } from '@/features/entries/copy';
 import { useDeposits } from '@/features/entries/hooks/use-deposits';
 import { useOpenOnce } from '@/features/entries/hooks/use-open-once';
-import {
-  addMonths,
-  formatMonthName,
-  isDayInMonth,
-  isMonthBefore,
-  isSameDay,
-  startOfMonth,
-  todayKey,
-} from '@/lib/dates';
+import { addMonths, formatMonthName, isDayInMonth, isSameDay, todayKey } from '@/lib/dates';
 import { colors, layout, maxFontScale, spacing } from '@/theme';
 
 const copy = entriesCopy.depositsScreen;
@@ -37,13 +25,16 @@ export function DepositsScreen() {
   const openOnce = useOpenOnce();
   const today = todayKey(now);
 
-  // The month shown. Back to the current month every time the tab comes into focus.
-  const [month, setMonth] = useState(() => startOfMonth(new Date()));
+  // How many months back from the current one the user went (0 = current month).
+  // Stored as an offset from `now`, so when the app comes back in a new month, the
+  // calendar moves to it too. Back to 0 every time the tab comes into focus.
+  const [monthsBack, setMonthsBack] = useState(0);
   useFocusEffect(
     useCallback(() => {
-      setMonth(startOfMonth(new Date()));
+      setMonthsBack(0);
     }, []),
   );
+  const month = useMemo(() => addMonths(now, -monthsBack), [now, monthsBack]);
 
   // `entries` is newest first, so the last one is the first deposit ever.
   const firstDepositDay = entries.at(-1)?.date ?? null;
@@ -60,11 +51,6 @@ export function DepositsScreen() {
   const monthEntries = useMemo(
     () => entries.filter((entry) => isDayInMonth(entry.date, month)),
     [entries, month],
-  );
-  const depositCount = countMonthDeposits(
-    monthEntries.map((entry) => entry.date),
-    month,
-    today,
   );
   const { canGoBack, canGoForward } = getMonthNavigation(month, firstDepositDay, now);
 
@@ -93,12 +79,13 @@ export function DepositsScreen() {
           <MonthCalendar
             month={month}
             context={context}
-            depositCount={depositCount}
-            isCurrentMonth={!isMonthBefore(month, now)}
+            // The list holds exactly this month's deposits (none after today), so it is the count.
+            depositCount={monthEntries.length}
+            isCurrentMonth={monthsBack === 0}
             canGoBack={canGoBack}
             canGoForward={canGoForward}
-            onPrevious={() => setMonth((shown) => addMonths(shown, -1))}
-            onNext={() => setMonth((shown) => addMonths(shown, 1))}
+            onPrevious={() => setMonthsBack((back) => back + 1)}
+            onNext={() => setMonthsBack((back) => back - 1)}
           />
           {monthEntries.length === 0 ? (
             <AppText color="textMuted" style={styles.empty}>

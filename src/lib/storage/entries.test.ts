@@ -49,7 +49,7 @@ describe('saveEntry', () => {
       createdAt: morning.toISOString(),
       updatedAt: evening.toISOString(),
     });
-    expect(listEntries()).toHaveLength(1);
+    expect(listEntries('2026-11-25')).toHaveLength(1);
   });
 
   test("refuses a past day and leaves that day's deposit unchanged", () => {
@@ -79,7 +79,7 @@ describe('saveEntry', () => {
     expect(() => saveEntry(openedFor, texts('late night'), at(2026, 11, 26, 0, 1))).toThrow(
       EntryLockedError,
     );
-    expect(listEntries()).toEqual([]);
+    expect(listEntries('2026-11-26')).toEqual([]);
   });
 
   test('stores text with quotes and line breaks exactly', () => {
@@ -98,7 +98,7 @@ describe('getEntry', () => {
 
 describe('listEntries', () => {
   test('is empty before the first deposit', () => {
-    expect(listEntries()).toEqual([]);
+    expect(listEntries('2026-11-25')).toEqual([]);
   });
 
   test('lists the newest day first, skipping missed days', () => {
@@ -106,7 +106,7 @@ describe('listEntries', () => {
     saveEntry('2026-11-25', texts('c'), at(2026, 11, 25));
     saveEntry('2026-11-22', texts('b'), at(2026, 11, 22));
 
-    expect(listEntries().map((entry) => entry.date)).toEqual([
+    expect(listEntries('2026-11-25').map((entry) => entry.date)).toEqual([
       '2026-11-25',
       '2026-11-22',
       '2026-11-20',
@@ -117,13 +117,23 @@ describe('listEntries', () => {
     saveEntry('2026-12-31', texts('old year'), at(2026, 12, 31));
     saveEntry('2027-01-01', texts('new year'), at(2027, 1, 1));
 
-    expect(listEntries().map((entry) => entry.date)).toEqual(['2027-01-01', '2026-12-31']);
+    expect(listEntries('2027-01-01').map((entry) => entry.date)).toEqual([
+      '2027-01-01',
+      '2026-12-31',
+    ]);
+  });
+
+  test('leaves out a deposit dated after today (moved to an earlier timezone)', () => {
+    saveEntry('2026-11-24', texts('yesterday'), at(2026, 11, 24));
+    saveEntry('2026-11-25', texts('tomorrow here'), at(2026, 11, 25));
+
+    expect(listEntries('2026-11-24').map((entry) => entry.date)).toEqual(['2026-11-24']);
   });
 });
 
 describe('countEntries', () => {
   test('0 when there are no deposits', () => {
-    expect(countEntries()).toBe(0);
+    expect(countEntries('2026-11-30')).toBe(0);
   });
 
   test('counts every day with a deposit', () => {
@@ -131,14 +141,21 @@ describe('countEntries', () => {
     saveEntry('2026-11-01', texts('first day'), at(2026, 11, 1));
     saveEntry('2026-11-30', texts('today'), at(2026, 11, 30));
 
-    expect(countEntries()).toBe(3);
+    expect(countEntries('2026-11-30')).toBe(3);
   });
 
   test('editing today does not count twice', () => {
     saveEntry('2026-11-30', texts('first'), at(2026, 11, 30, 9));
     saveEntry('2026-11-30', texts('second'), at(2026, 11, 30, 22));
 
-    expect(countEntries()).toBe(1);
+    expect(countEntries('2026-11-30')).toBe(1);
+  });
+
+  test('a deposit dated after today does not count yet', () => {
+    saveEntry('2026-11-29', texts('yesterday'), at(2026, 11, 29));
+    saveEntry('2026-11-30', texts('tomorrow here'), at(2026, 11, 30));
+
+    expect(countEntries('2026-11-29')).toBe(1);
   });
 });
 

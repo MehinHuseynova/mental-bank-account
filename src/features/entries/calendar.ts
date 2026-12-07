@@ -1,11 +1,4 @@
-import {
-  isAfterDay,
-  isBeforeDay,
-  isDayInMonth,
-  isMonthBefore,
-  isSameDay,
-  parseDateKey,
-} from '@/lib/dates';
+import { isAfterDay, isBeforeDay, isMonthBefore, isSameDay, parseDateKey } from '@/lib/dates';
 
 /**
  * How a day looks in the Deposits calendar:
@@ -28,8 +21,8 @@ export type CalendarContext = {
 };
 
 /**
- * Future comes first: a deposit dated after today (after moving to an earlier timezone)
- * shows as a future day, so the calendar agrees with summarizeMonth, which doesn't count it.
+ * Future comes first: later days are never marked, even if a deposit exists for them.
+ * (Storage leaves out deposits dated after today anyway; this keeps the rule here too.)
  */
 export function getDayState(key: string, context: CalendarContext): DayState {
   if (isAfterDay(key, context.today)) {
@@ -45,11 +38,6 @@ export function getDayState(key: string, context: CalendarContext): DayState {
     return 'beforeStart';
   }
   return 'missed';
-}
-
-/** How many deposits a month has. A deposit dated after today (timezone change) doesn't count yet. */
-export function countMonthDeposits(dates: readonly string[], month: Date, today: string): number {
-  return dates.filter((key) => isDayInMonth(key, month) && !isAfterDay(key, today)).length;
 }
 
 /**

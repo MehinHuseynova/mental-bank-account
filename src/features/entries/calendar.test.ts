@@ -1,9 +1,4 @@
-import {
-  countMonthDeposits,
-  getDayState,
-  getMonthNavigation,
-  type CalendarContext,
-} from '@/features/entries/calendar';
+import { getDayState, getMonthNavigation, type CalendarContext } from '@/features/entries/calendar';
 
 const context = (deposited: string[], today = '2026-11-13'): CalendarContext => ({
   today,
@@ -34,19 +29,6 @@ describe('getDayState', () => {
 
   test('with no deposits at all, past days are neutral', () => {
     expect(getDayState('2026-11-10', context([]))).toBe('beforeStart');
-  });
-});
-
-describe('countMonthDeposits', () => {
-  const dates = ['2026-10-18', '2026-11-30', '2026-12-01', '2026-12-04', '2026-12-07'];
-
-  test('counts only the days in that month', () => {
-    expect(countMonthDeposits(dates, new Date(2026, 10, 1), '2026-12-06')).toBe(1);
-    expect(countMonthDeposits(dates, new Date(2026, 8, 1), '2026-12-06')).toBe(0);
-  });
-
-  test('a deposit dated after today (timezone change) does not count yet', () => {
-    expect(countMonthDeposits(dates, new Date(2026, 11, 1), '2026-12-06')).toBe(2);
   });
 });
 

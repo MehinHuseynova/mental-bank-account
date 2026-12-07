@@ -200,11 +200,6 @@ export function formatShortDate(date: Date): string {
   return date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
 }
 
-/** The first day of the month of `date`, at 00:00. Identifies a month in the calendar. */
-export function startOfMonth(date: Date): Date {
-  return new Date(date.getFullYear(), date.getMonth(), 1);
-}
-
 /**
  * The first day of the month `months` months after `date` (negative goes back).
  * Built with the Date constructor, which wraps the year (Jan − 1 → Dec of the year before).
