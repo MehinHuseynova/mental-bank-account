@@ -16,14 +16,16 @@ import { colors, layout, maxFontScale, sizes, spacing } from '@/theme';
 const FIELDS = ['effort', 'success', 'progress'] as const;
 
 type DepositFormProps = {
-  /** Called after ✕, and after a successful save. */
+  /** Called after ✕, and after saving an edit of today's deposit. */
   onClose: () => void;
+  /** Called after the first save of the day (no deposit existed when the form opened). */
+  onFirstSave: () => void;
   /** Called after the user dismisses the "couldn't save" alert. */
   onSaveFailed: () => void;
 };
 
 /** Today's deposit: one text each for Effort, Success and Progress. Edits today's entry if it exists. */
-export function DepositForm({ onClose, onSaveFailed }: DepositFormProps) {
+export function DepositForm({ onClose, onFirstSave, onSaveFailed }: DepositFormProps) {
   const { openedAt, entry, loadFailed, save } = useTodayEntry();
   // Insets from the hook, not <SafeAreaView>: inside a fullScreenModal the native
   // SafeAreaView measured 0, so the title ran under the status bar.
@@ -65,7 +67,12 @@ export function DepositForm({ onClose, onSaveFailed }: DepositFormProps) {
         success: texts.success.trim(),
         progress: texts.progress.trim(),
       });
-      onClose();
+      // `entry` is what the form opened with: null means this save created today's deposit.
+      if (entry === null) {
+        onFirstSave();
+      } else {
+        onClose();
+      }
     } catch (error) {
       // Midnight passed while typing: that day is locked, so explain and close the form.
       if (error instanceof EntryLockedError) {

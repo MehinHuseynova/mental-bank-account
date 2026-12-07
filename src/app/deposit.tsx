@@ -1,17 +1,31 @@
 import { router } from 'expo-router';
+import { useState } from 'react';
 
 import { DepositForm } from '@/features/entries/components/deposit-form';
+import { DepositMadeScreen } from '@/features/entries/components/deposit-made-screen';
 
-/** Today's deposit form, shown as a full-screen modal (opened from Today). */
+/** Close the modal, then switch the tab bar to Deposits. */
+function closeToDeposits() {
+  router.back();
+  router.navigate('/deposits');
+}
+
+/**
+ * Today's deposit form, shown as a full-screen modal (opened from Today). After the
+ * first save of the day the same modal shows "Deposit made." instead of the form:
+ * switching content here, not navigating, so Today never flashes in between.
+ */
 export default function DepositScreen() {
+  const [made, setMade] = useState(false);
+
+  if (made) {
+    return <DepositMadeScreen onDone={() => router.back()} onSeeAll={closeToDeposits} />;
+  }
   return (
     <DepositForm
       onClose={() => router.back()}
-      onSaveFailed={() => {
-        // Close the modal, then switch the tab bar to Deposits.
-        router.back();
-        router.navigate('/deposits');
-      }}
+      onFirstSave={() => setMade(true)}
+      onSaveFailed={closeToDeposits}
     />
   );
 }

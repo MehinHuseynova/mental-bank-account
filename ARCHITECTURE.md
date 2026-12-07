@@ -33,7 +33,8 @@ src/app/
 │   ├── index.tsx          # Today
 │   ├── deposits.tsx       # Calendar + past deposits, shown inline (read-only)
 │   └── settings.tsx       # Reminder time, Lock Screen option, about, credits
-├── deposit.tsx            # Today's deposit form (full-screen modal, opened from Today)
+├── deposit.tsx            # Today's deposit form (full-screen modal, opened from Today); after the
+│                          #   first save of the day the same modal shows "Deposit made." (no navigation)
 └── boost.tsx              # "I need a boost": random past deposits (pushed, back button)
 ```
 
