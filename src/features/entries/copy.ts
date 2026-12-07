@@ -81,6 +81,23 @@ export const entriesCopy = {
       placeholder: 'Spoke up without rehearsing first',
     },
   },
+  /** Shown after the first save of the day (Deposit made.png). */
+  depositMade: {
+    badge: '+1 deposit',
+    title: 'Deposit made.',
+    saved: 'Three good things, saved for good.',
+    /** "Your balance is now **43 deposits**." The middle part is bold. */
+    balanceBefore: 'Your balance is now ',
+    balanceValue: (count: number) => `${count} ${count === 1 ? 'deposit' : 'deposits'}`,
+    balanceAfter: '.',
+    // TODO(reminder ticket): show the real next reminder time instead of the placeholder,
+    // e.g. "Next reminder tomorrow, 9:30 PM" (following the phone's 12h/24h setting).
+    nextReminderLabel: 'Next reminder: ',
+    nextReminderValue: 'placeholder',
+    reminderOff: 'Reminder is off',
+    done: 'Done',
+    seeAll: 'See all deposits',
+  },
   /** The Deposits tab (All deposits.png). */
   depositsScreen: {
     boost: 'Boost',
