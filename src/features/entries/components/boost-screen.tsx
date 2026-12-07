@@ -1,3 +1,4 @@
+import { Redirect } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -21,6 +22,12 @@ export function BoostScreen() {
   // The native header covers the top; the button needs the bottom inset.
   const insets = useSafeAreaInsets();
 
+  // The boost buttons are disabled before the first deposit, but a link can still open
+  // /boost directly (app scheme). With nothing to show, go to Today instead of a blank screen.
+  if (!loadFailed && cards.length === 0) {
+    return <Redirect href="/" />;
+  }
+
   return (
     <View style={[styles.root, { paddingBottom: insets.bottom }]}>
       <ScrollView
@@ -40,10 +47,7 @@ export function BoostScreen() {
             >
               {copy.title}
             </AppText>
-            {/* Boost opens only once there are deposits; "0 so far" would only discourage. */}
-            {loadFailed || totalCount === 0 ? null : (
-              <AppText variant="cardText">{copy.subtitle(totalCount)}</AppText>
-            )}
+            {loadFailed ? null : <AppText variant="cardText">{copy.subtitle(totalCount)}</AppText>}
           </View>
         </View>
 
