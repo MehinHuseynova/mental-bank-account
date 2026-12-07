@@ -40,7 +40,7 @@ export function BoostScreen() {
             >
               {copy.title}
             </AppText>
-            {/* "0 so far" next to the empty message would only discourage. */}
+            {/* Boost opens only once there are deposits; "0 so far" would only discourage. */}
             {loadFailed || totalCount === 0 ? null : (
               <AppText variant="cardText">{copy.subtitle(totalCount)}</AppText>
             )}
@@ -48,11 +48,6 @@ export function BoostScreen() {
         </View>
 
         {loadFailed ? <LoadFailedCard /> : null}
-        {!loadFailed && cards.length === 0 ? (
-          <AppText color="textMuted" style={styles.empty}>
-            {copy.empty}
-          </AppText>
-        ) : null}
         {cards.map((card) => (
           <BoostCardView key={card.field} card={card} />
         ))}
@@ -124,9 +119,6 @@ const styles = StyleSheet.create({
   headerText: {
     flex: 1,
     gap: spacing[1],
-  },
-  empty: {
-    textAlign: 'center',
   },
   card: {
     gap: spacing[3],

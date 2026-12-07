@@ -92,7 +92,6 @@ export const entriesCopy = {
     /** Above each card's text, e.g. "Progress · Nov 10". */
     cardMeta: (field: string, date: string) => `${field} · ${date}`,
     again: 'Boost me again',
-    empty: 'Nothing here yet. Your first deposit will show up here.',
   },
   /** Shown after the first save of the day (Deposit made.png). */
   depositMade: {
