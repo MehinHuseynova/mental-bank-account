@@ -39,6 +39,8 @@ export const textStyles = {
   label: { fontFamily: fonts.bold, fontSize: 14, lineHeight: 18 },
   /** Tiny bold text, e.g. "Today" inside a day circle. */
   caption: { fontFamily: fonts.bold, fontSize: 11, lineHeight: 14 },
+  /** Small regular note, e.g. "You can edit until midnight" on Today. */
+  footnote: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 18 },
   /** The letter inside the tiny tile of a past deposit. */
   tileLetterTiny: { fontFamily: fonts.extraBold, fontSize: 14, lineHeight: 18 },
   /** The day number in a calendar circle. */

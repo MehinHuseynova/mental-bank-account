@@ -5,31 +5,23 @@ import { PrimaryButton } from '@/components/ui/primary-button';
 import { entriesCopy } from '@/features/entries/copy';
 import { colors, radii, spacing } from '@/theme';
 
+const copy = entriesCopy.todayOpen;
+
 type TodayDepositCardProps = {
-  /** True once today's deposit is saved: the card switches to "made" + Edit. */
-  done: boolean;
-  /** Opens Today's deposit (new or edit). */
+  /** Opens today's deposit form. */
   onOpenDeposit: () => void;
 };
 
-/** The tinted card on Today with the main action: make (or edit) today's deposit. */
-export function TodayDepositCard({ done, onOpenDeposit }: TodayDepositCardProps) {
-  const copy = done ? entriesCopy.todayDone : entriesCopy.todayOpen;
+/** The tinted card on Today while today's deposit is still open: the main action. */
+export function TodayDepositCard({ onOpenDeposit }: TodayDepositCardProps) {
   return (
     <View style={styles.card}>
-      {/* The label leaves out the ✓, so VoiceOver doesn't read "check mark". */}
-      <AppText variant="cardTitle" accessibilityLabel={copy.title}>
-        {done ? `${copy.title} ${entriesCopy.todayDone.mark}` : copy.title}
-      </AppText>
+      <AppText variant="cardTitle">{copy.title}</AppText>
       <AppText variant="cardText" color="textOnAccent">
         {copy.body}
       </AppText>
       <View style={styles.button}>
-        <PrimaryButton
-          label={done ? entriesCopy.todayDone.button : entriesCopy.makeDeposit}
-          icon={done ? 'pencil' : 'plus'}
-          onPress={onOpenDeposit}
-        />
+        <PrimaryButton label={entriesCopy.makeDeposit} icon="plus" onPress={onOpenDeposit} />
       </View>
     </View>
   );

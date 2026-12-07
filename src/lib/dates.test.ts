@@ -20,6 +20,7 @@ import {
   stepMinute,
   toDateKey,
   toggleMeridiem,
+  toTimeOfDay,
   todayKey,
   toTimeKey,
   type TimeOfDay,
@@ -100,6 +101,12 @@ describe('formatTime', () => {
   ])('%o → "%s" / "%s"', (time, twelveHour, twentyFourHour) => {
     expect(formatTime(time, false)).toBe(twelveHour);
     expect(formatTime(time, true)).toBe(twentyFourHour);
+  });
+});
+
+describe('toTimeOfDay', () => {
+  test('takes the local hour and minute', () => {
+    expect(toTimeOfDay(new Date(2026, 11, 5, 21, 41, 30))).toEqual({ hour: 21, minute: 41 });
   });
 });
 

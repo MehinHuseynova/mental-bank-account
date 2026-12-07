@@ -3,14 +3,13 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/app-text';
 import { Card } from '@/components/ui/card';
-import { IconTile } from '@/components/ui/icon-tile';
+import { EspRows } from '@/features/entries/components/esp-rows';
 import { entriesCopy } from '@/features/entries/copy';
 import { formatShortDate, parseDateKey } from '@/lib/dates';
 import type { Entry } from '@/lib/storage/entries';
-import { colors, maxFontScale, sizes, spacing } from '@/theme';
+import { colors, sizes, spacing } from '@/theme';
 
 const copy = entriesCopy.depositsScreen;
-const FIELDS = ['effort', 'success', 'progress'] as const;
 
 type DepositCardProps = {
   entry: Entry;
@@ -44,31 +43,7 @@ export function DepositCard({ entry, isToday }: DepositCardProps) {
         )}
       </View>
 
-      {FIELDS.map((field) => {
-        const esp = entriesCopy.esp[field];
-        return (
-          // One VoiceOver item per text: "Effort: Went for a run…" instead of just "E".
-          <View
-            key={field}
-            style={styles.row}
-            accessible
-            accessibilityLabel={`${esp.title}: ${entry[field]}`}
-          >
-            <IconTile backgroundColor={colors[field].background} size="tiny">
-              <AppText
-                variant="tileLetterTiny"
-                maxFontSizeMultiplier={maxFontScale.tile}
-                style={{ color: colors[field].foreground }}
-              >
-                {esp.letter}
-              </AppText>
-            </IconTile>
-            <AppText variant="entryText" style={styles.text}>
-              {entry[field]}
-            </AppText>
-          </View>
-        );
-      })}
+      <EspRows texts={entry} />
     </Card>
   );
 }
@@ -92,13 +67,5 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing[1],
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: spacing[3],
-  },
-  text: {
-    flex: 1,
   },
 });

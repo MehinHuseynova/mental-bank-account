@@ -5,6 +5,7 @@ import { HighlightButton } from '@/components/ui/highlight-button';
 import { BalanceCard } from '@/features/entries/components/balance-card';
 import { LoadFailedCard } from '@/features/entries/components/load-failed-card';
 import { TodayDepositCard } from '@/features/entries/components/today-deposit-card';
+import { TodayDepositDoneCard } from '@/features/entries/components/today-deposit-done-card';
 import { entriesCopy } from '@/features/entries/copy';
 import { useOpenOnce } from '@/features/entries/hooks/use-open-once';
 import { useTodaySummary } from '@/features/entries/hooks/use-today-summary';
@@ -13,7 +14,7 @@ import { colors, layout, maxFontScale, spacing } from '@/theme';
 
 /** Today: date and greeting, the balance, today's deposit, and a way to a boost. */
 export function TodayScreen() {
-  const { now, hasTodayDeposit, lastDaysCount, totalCount, loadFailed } = useTodaySummary();
+  const { now, todayEntry, lastDaysCount, totalCount, loadFailed } = useTodaySummary();
   const openOnce = useOpenOnce();
 
   return (
@@ -42,7 +43,11 @@ export function TodayScreen() {
       ) : (
         <>
           <BalanceCard totalCount={totalCount} lastDaysCount={lastDaysCount} />
-          <TodayDepositCard done={hasTodayDeposit} onOpenDeposit={() => openOnce('/deposit')} />
+          {todayEntry ? (
+            <TodayDepositDoneCard entry={todayEntry} onEdit={() => openOnce('/deposit')} />
+          ) : (
+            <TodayDepositCard onOpenDeposit={() => openOnce('/deposit')} />
+          )}
         </>
       )}
 
