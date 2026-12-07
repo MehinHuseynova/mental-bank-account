@@ -4,7 +4,7 @@ import { AppState } from 'react-native';
 
 import { BRAIN_LIGHT_COUNT } from '@/assets/illustrations/brain-lights';
 import { firstDayOfLastDays, todayKey } from '@/lib/dates';
-import { countEntries, countEntriesBetween, getEntry } from '@/lib/storage/entries';
+import { countEntries, countEntriesBetween, getEntry, type Entry } from '@/lib/storage/entries';
 
 /** The brain's lights look back this many days (today included): one light per day. */
 const SUMMARY_DAYS = BRAIN_LIGHT_COUNT;
@@ -12,7 +12,8 @@ const SUMMARY_DAYS = BRAIN_LIGHT_COUNT;
 export type TodaySummary = {
   /** The moment the summary was read; Today's date and greeting come from it. */
   now: Date;
-  hasTodayDeposit: boolean;
+  /** Today's deposit, or null while today is still open. */
+  todayEntry: Entry | null;
   /** Days with a deposit in the last SUMMARY_DAYS days. */
   lastDaysCount: number;
   /** Days with a deposit, ever. */
@@ -28,7 +29,7 @@ function readSummary(): TodaySummary {
   try {
     return {
       now,
-      hasTodayDeposit: getEntry(today) !== null,
+      todayEntry: getEntry(today),
       lastDaysCount: countEntriesBetween(firstDayOfLastDays(SUMMARY_DAYS, now), today),
       totalCount: countEntries(today),
       loadFailed: false,
@@ -37,7 +38,7 @@ function readSummary(): TodaySummary {
     if (__DEV__) {
       console.warn('Reading the Today summary failed:', error);
     }
-    return { now, hasTodayDeposit: false, lastDaysCount: 0, totalCount: 0, loadFailed: true };
+    return { now, todayEntry: null, lastDaysCount: 0, totalCount: 0, loadFailed: true };
   }
 }
 

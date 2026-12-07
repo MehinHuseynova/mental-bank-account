@@ -70,6 +70,11 @@ export function formatTime(time: TimeOfDay, uses24hourClock: boolean): string {
   return meridiem ? `${hour}:${minute} ${meridiem}` : `${hour}:${minute}`;
 }
 
+/** The local time of day of a moment, e.g. a saved `createdAt`: 21:41 → { hour: 21, minute: 41 }. */
+export function toTimeOfDay(date: Date): TimeOfDay {
+  return { hour: date.getHours(), minute: date.getMinutes() };
+}
+
 /**
  * The local calendar day of `date` as `YYYY-MM-DD`: the key that identifies a day (§7).
  * Uses the local getters on purpose. `toISOString()` would give the UTC day, which in

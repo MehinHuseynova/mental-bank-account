@@ -19,17 +19,20 @@ export const entriesCopy = {
     unit: (count: number) => (count === 1 ? 'deposit' : 'deposits'),
     caption: 'Each light is a deposit',
   },
-  /** Today: the green card, before and after today's deposit. */
+  /** Today: the green card while today's deposit is still open. */
   todayOpen: {
     title: "Today's deposit is open",
     body: 'One Effort, one Success, one Progress. Open until midnight.',
   },
+  /** Today: the card once today's deposit is made (Today · after deposit.png). */
   todayDone: {
-    title: "Today's deposit is made",
-    /** Shown after the title; decorative, so VoiceOver skips it. */
-    mark: '✓',
-    body: 'Three good things, saved. You can still edit it until midnight.',
-    button: "Edit today's deposit",
+    title: "Today's deposit",
+    /** e.g. "Deposited 9:41 PM" (12h/24h follows the phone). */
+    deposited: (time: string) => `Deposited ${time}`,
+    editUntil: 'You can edit until midnight',
+    edit: 'Edit',
+    /** VoiceOver label of the Edit pill, since "Edit" alone doesn't say what. */
+    editLabel: "Edit today's deposit",
   },
   /** Today and Deposits: shown instead of numbers and lists when storage can't be read. */
   depositsLoadFailed: {
