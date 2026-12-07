@@ -2,45 +2,66 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/app-text';
 import { Card } from '@/components/ui/card';
-import { getDayState, summarizeMonth, type CalendarContext } from '@/features/entries/calendar';
+import { PlainIconButton } from '@/components/ui/plain-icon-button';
+import { getDayState, type CalendarContext } from '@/features/entries/calendar';
 import { DayCircle } from '@/features/entries/components/day-circle';
 import { entriesCopy } from '@/features/entries/copy';
-import {
-  formatLongDate,
-  formatMonthName,
-  isSameDay,
-  monthWeeks,
-  parseDateKey,
-  type CalendarDay,
-} from '@/lib/dates';
+import { formatLongDate, formatMonthYear, isSameDay, monthWeeks, parseDateKey } from '@/lib/dates';
 import { colors, radii, sizes, spacing } from '@/theme';
 
 const copy = entriesCopy.depositsScreen;
 
 type MonthCalendarProps = {
-  /** Any moment in the month to show; it is also "now" for today's ring. */
-  now: Date;
+  /** Any day in the month to show. */
+  month: Date;
   context: CalendarContext;
+  /** Deposits in this month, shown under the month name. */
+  depositCount: number;
+  /** The current month says "so far", since it isn't over yet. */
+  isCurrentMonth: boolean;
+  canGoBack: boolean;
+  canGoForward: boolean;
+  onPrevious: () => void;
+  onNext: () => void;
 };
 
-/** The current month on Deposits: one circle per day, Monday first, plus a legend. */
-export function MonthCalendar({ now, context }: MonthCalendarProps) {
-  const weeks = monthWeeks(now);
-  const days = weeks.flat().filter((day): day is CalendarDay => day !== null);
-  const { deposited, counted } = summarizeMonth(days, context);
+/** One month on Deposits: arrows to change it, one circle per day (Monday first), a legend. */
+export function MonthCalendar({
+  month,
+  context,
+  depositCount,
+  isCurrentMonth,
+  canGoBack,
+  canGoForward,
+  onPrevious,
+  onNext,
+}: MonthCalendarProps) {
+  const weeks = monthWeeks(month);
 
   return (
     <Card style={styles.card}>
       <View style={styles.header}>
-        <AppText variant="cardTitle" accessibilityRole="header" style={styles.month}>
-          {formatMonthName(now)}
-        </AppText>
-        {/* Nothing counts before the first deposit, so "0 of 0" would only confuse. */}
-        {counted > 0 ? (
-          <AppText variant="cardText" color="textMuted">
-            {copy.monthCount(deposited, counted)}
+        <PlainIconButton
+          symbol="chevron.left"
+          accessibilityLabel={copy.previousMonth}
+          onPress={onPrevious}
+          disabled={!canGoBack}
+        />
+        {/* Grouped, so VoiceOver reads "December 2026, 4 deposits so far" as one header. */}
+        <View style={styles.title} accessible accessibilityRole="header">
+          <AppText variant="cardTitle" style={styles.center}>
+            {formatMonthYear(month)}
           </AppText>
-        ) : null}
+          <AppText variant="label" color="primary" style={styles.center}>
+            {copy.monthCount(depositCount, isCurrentMonth)}
+          </AppText>
+        </View>
+        <PlainIconButton
+          symbol="chevron.right"
+          accessibilityLabel={copy.nextMonth}
+          onPress={onNext}
+          disabled={!canGoForward}
+        />
       </View>
 
       {/* Single letters are ambiguous for VoiceOver; each day says its full date instead. */}
@@ -106,14 +127,14 @@ const styles = StyleSheet.create({
   },
   header: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'baseline',
-    justifyContent: 'space-between',
-    columnGap: spacing[3],
+    alignItems: 'center',
     marginBottom: spacing[2],
   },
-  month: {
-    flexShrink: 1,
+  title: {
+    flex: 1,
+  },
+  center: {
+    textAlign: 'center',
   },
   row: {
     flexDirection: 'row',

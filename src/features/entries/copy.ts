@@ -84,10 +84,16 @@ export const entriesCopy = {
   /** The Deposits tab (All deposits.png). */
   depositsScreen: {
     boost: 'Boost',
-    totalDays: (count: number) => `${count} ${count === 1 ? 'day' : 'days'} deposited`,
-    /** Calendar card header: deposited days out of the days that count this month. */
-    monthCount: (deposited: number, counted: number) =>
-      `${deposited} of ${counted} ${counted === 1 ? 'day' : 'days'}`,
+    /** Under the title: the balance, e.g. "43 in your account". */
+    inAccount: (count: number) => `${count} in your account`,
+    /** Under the month name: "4 deposits so far" (current month) or "28 deposits". */
+    monthCount: (count: number, isCurrentMonth: boolean) =>
+      `${count} ${count === 1 ? 'deposit' : 'deposits'}${isCurrentMonth ? ' so far' : ''}`,
+    /** Shown instead of the list when the chosen month has no deposits. */
+    emptyMonth: (monthName: string) => `Nothing deposited in ${monthName}.`,
+    /** VoiceOver labels of the month arrows. */
+    previousMonth: 'Previous month',
+    nextMonth: 'Next month',
     /** Monday first (§7). */
     weekdays: ['M', 'T', 'W', 'T', 'F', 'S', 'S'],
     legendDeposited: 'Deposited',

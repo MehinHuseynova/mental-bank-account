@@ -32,10 +32,14 @@ export function getEntry(date: string): Entry | null {
   return getDatabase().getFirstSync<Entry>(`${SELECT_ENTRY} WHERE date = ?`, date);
 }
 
-/** How many days have a deposit, ever. */
-export function countEntries(): number {
+/**
+ * How many days up to `upToDate` (today, included) have a deposit: the balance.
+ * A deposit dated after today (see below) doesn't count until its day arrives.
+ */
+export function countEntries(upToDate: string): number {
   const row = getDatabase().getFirstSync<{ count: number }>(
-    'SELECT COUNT(*) AS count FROM entries',
+    'SELECT COUNT(*) AS count FROM entries WHERE date <= ?',
+    upToDate,
   );
   return row?.count ?? 0;
 }
@@ -56,9 +60,15 @@ export function countEntriesBetween(fromDate: string, toDate: string): number {
   return row?.count ?? 0;
 }
 
-/** Every deposit, newest day first. */
-export function listEntries(): Entry[] {
-  return getDatabase().getAllSync<Entry>(`${SELECT_ENTRY} ORDER BY date DESC`);
+/**
+ * Every deposit up to `upToDate` (today, included), newest day first. A deposit dated
+ * after today is left out until its day arrives, so lists and counts always agree.
+ */
+export function listEntries(upToDate: string): Entry[] {
+  return getDatabase().getAllSync<Entry>(
+    `${SELECT_ENTRY} WHERE date <= ? ORDER BY date DESC`,
+    upToDate,
+  );
 }
 
 /**

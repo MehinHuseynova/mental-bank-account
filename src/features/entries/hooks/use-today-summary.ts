@@ -30,7 +30,7 @@ function readSummary(): TodaySummary {
       now,
       hasTodayDeposit: getEntry(today) !== null,
       lastDaysCount: countEntriesBetween(firstDayOfLastDays(SUMMARY_DAYS, now), today),
-      totalCount: countEntries(),
+      totalCount: countEntries(today),
       loadFailed: false,
     };
   } catch (error) {

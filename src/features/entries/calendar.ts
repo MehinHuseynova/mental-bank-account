@@ -1,4 +1,4 @@
-import { isAfterDay, isBeforeDay, isSameDay, type CalendarDay } from '@/lib/dates';
+import { isAfterDay, isBeforeDay, isMonthBefore, isSameDay, parseDateKey } from '@/lib/dates';
 
 /**
  * How a day looks in the Deposits calendar:
@@ -21,8 +21,8 @@ export type CalendarContext = {
 };
 
 /**
- * Future comes first: a deposit dated after today (after moving to an earlier timezone)
- * shows as a future day, so the calendar agrees with summarizeMonth, which doesn't count it.
+ * Future comes first: later days are never marked, even if a deposit exists for them.
+ * (Storage leaves out deposits dated after today anyway; this keeps the rule here too.)
  */
 export function getDayState(key: string, context: CalendarContext): DayState {
   if (isAfterDay(key, context.today)) {
@@ -41,24 +41,16 @@ export function getDayState(key: string, context: CalendarContext): DayState {
 }
 
 /**
- * The "11 of 13 days" numbers for a month: deposited days, out of the days that count
- * (deposited or missed). Today counts only once deposited, so an open evening isn't a
- * miss yet; days before the first deposit and future days don't count.
+ * Whether the calendar's arrows work for `month`: back as far as the month of the first
+ * deposit, forward up to the current month (no future months). Without deposits, neither.
  */
-export function summarizeMonth(
-  days: readonly CalendarDay[],
-  context: CalendarContext,
-): { deposited: number; counted: number } {
-  let deposited = 0;
-  let counted = 0;
-  for (const { key } of days) {
-    const state = getDayState(key, context);
-    if (state === 'deposited') {
-      deposited++;
-      counted++;
-    } else if (state === 'missed') {
-      counted++;
-    }
-  }
-  return { deposited, counted };
+export function getMonthNavigation(
+  month: Date,
+  firstDepositDay: string | null,
+  now: Date,
+): { canGoBack: boolean; canGoForward: boolean } {
+  return {
+    canGoBack: firstDepositDay !== null && isMonthBefore(parseDateKey(firstDepositDay), month),
+    canGoForward: isMonthBefore(month, now),
+  };
 }

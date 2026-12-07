@@ -1,5 +1,4 @@
-import { getDayState, summarizeMonth, type CalendarContext } from '@/features/entries/calendar';
-import { monthWeeks, type CalendarDay } from '@/lib/dates';
+import { getDayState, getMonthNavigation, type CalendarContext } from '@/features/entries/calendar';
 
 const context = (deposited: string[], today = '2026-11-13'): CalendarContext => ({
   today,
@@ -33,41 +32,34 @@ describe('getDayState', () => {
   });
 });
 
-describe('summarizeMonth', () => {
-  const november: CalendarDay[] = monthWeeks(new Date(2026, 10, 13))
-    .flat()
-    .filter((day): day is CalendarDay => day !== null);
+describe('getMonthNavigation', () => {
+  const now = new Date(2026, 11, 6);
 
-  test('the design: 11 of 13 days (missed the 4th and 11th)', () => {
-    const deposited = [1, 2, 3, 5, 6, 7, 8, 9, 10, 12, 13].map(
-      (day) => `2026-11-${String(day).padStart(2, '0')}`,
-    );
-    expect(summarizeMonth(november, context(deposited))).toEqual({ deposited: 11, counted: 13 });
-  });
-
-  test('today, still open, does not count yet', () => {
-    expect(summarizeMonth(november, context(['2026-11-12']))).toEqual({
-      deposited: 1,
-      counted: 1,
+  test('current month: back works, forward does not (no future months)', () => {
+    expect(getMonthNavigation(new Date(2026, 11, 1), '2026-10-18', now)).toEqual({
+      canGoBack: true,
+      canGoForward: false,
     });
   });
 
-  test('counting starts at the first deposit', () => {
-    // First deposit on the 10th: the 1st–9th don't count; the 11th is missed.
-    expect(summarizeMonth(november, context(['2026-11-10', '2026-11-12']))).toEqual({
-      deposited: 2,
-      counted: 3,
+  test('month of the first deposit: back stops there', () => {
+    expect(getMonthNavigation(new Date(2026, 9, 1), '2026-10-18', now)).toEqual({
+      canGoBack: false,
+      canGoForward: true,
     });
   });
 
-  test('a deposit dated after today (timezone change) is not counted', () => {
-    expect(summarizeMonth(november, context(['2026-11-12', '2026-11-14']))).toEqual({
-      deposited: 1,
-      counted: 1,
+  test('works across a year change', () => {
+    expect(getMonthNavigation(new Date(2027, 0, 1), '2026-12-31', new Date(2027, 1, 3))).toEqual({
+      canGoBack: true,
+      canGoForward: true,
     });
   });
 
-  test('nothing to count without deposits', () => {
-    expect(summarizeMonth(november, context([]))).toEqual({ deposited: 0, counted: 0 });
+  test('no deposits yet: neither arrow works', () => {
+    expect(getMonthNavigation(new Date(2026, 11, 1), null, now)).toEqual({
+      canGoBack: false,
+      canGoForward: false,
+    });
   });
 });

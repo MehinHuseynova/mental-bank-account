@@ -2,12 +2,13 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 
+import { todayKey } from '@/lib/dates';
 import { listEntries, type Entry } from '@/lib/storage/entries';
 
 export type DepositsData = {
   /** The moment the list was read; "today" on the Deposits tab comes from it. */
   now: Date;
-  /** Every deposit, newest day first. */
+  /** Every deposit up to today, newest day first (one dated after today waits for its day). */
   entries: Entry[];
   /** True if storage couldn't be read; `entries` is then empty, not real. */
   loadFailed: boolean;
@@ -17,7 +18,7 @@ export type DepositsData = {
 function readDeposits(): DepositsData {
   const now = new Date();
   try {
-    return { now, entries: listEntries(), loadFailed: false };
+    return { now, entries: listEntries(todayKey(now)), loadFailed: false };
   } catch (error) {
     if (__DEV__) {
       console.warn('Reading the deposits failed:', error);
