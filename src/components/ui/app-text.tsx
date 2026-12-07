@@ -20,6 +20,9 @@ const defaultColor: Record<TextVariant, ColorToken> = {
   tileLetterSmall: 'textPrimary',
   label: 'textSecondary',
   caption: 'primary',
+  tileLetterTiny: 'textPrimary',
+  calendarDay: 'textPrimary',
+  entryText: 'textPrimary',
   balance: 'primary',
 };
 

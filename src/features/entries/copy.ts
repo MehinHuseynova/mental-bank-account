@@ -31,8 +31,8 @@ export const entriesCopy = {
     body: 'Three good things, saved. You can still edit it until midnight.',
     button: "Edit today's deposit",
   },
-  /** Today: shown instead of the balance and deposit cards when storage can't be read. */
-  summaryLoadFailed: {
+  /** Today and Deposits: shown instead of numbers and lists when storage can't be read. */
+  depositsLoadFailed: {
     title: "Couldn't load your deposits",
     message: 'Something went wrong reading your deposits. Close the app and try again.',
   },
@@ -80,6 +80,29 @@ export const entriesCopy = {
       question: 'Where did you move forward?',
       placeholder: 'Spoke up without rehearsing first',
     },
+  },
+  /** The Deposits tab (All deposits.png). */
+  depositsScreen: {
+    boost: 'Boost',
+    totalDays: (count: number) => `${count} ${count === 1 ? 'day' : 'days'} deposited`,
+    /** Calendar card header: deposited days out of the days that count this month. */
+    monthCount: (deposited: number, counted: number) =>
+      `${deposited} of ${counted} ${counted === 1 ? 'day' : 'days'}`,
+    /** Monday first (§7). */
+    weekdays: ['M', 'T', 'W', 'T', 'F', 'S', 'S'],
+    legendDeposited: 'Deposited',
+    legendMissed: 'Nothing deposited',
+    /** VoiceOver label of a calendar day, e.g. "November 4, nothing deposited". */
+    dayStates: {
+      deposited: 'deposited',
+      missed: 'nothing deposited',
+      open: 'today, not deposited yet',
+      future: 'not yet',
+      beforeStart: 'before your first deposit',
+    },
+    todayPrefix: 'Today',
+    locked: 'Locked',
+    empty: 'Your deposits will show up here.',
   },
   // Temporary: shown on screens not built yet. Remove once every screen is real.
   placeholder: 'Placeholder: built in a later ticket.',

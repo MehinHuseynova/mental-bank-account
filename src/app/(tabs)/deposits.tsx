@@ -1,19 +1,6 @@
-import { Link } from 'expo-router';
+import { DepositsScreen } from '@/features/entries/components/deposits-screen';
 
-import { AppText } from '@/components/ui/app-text';
-import { Screen } from '@/components/ui/screen';
-import { TextButton } from '@/components/ui/text-button';
-import { entriesCopy } from '@/features/entries/copy';
-
-/** All past deposits. Placeholder until the Deposits ticket. */
-export default function DepositsScreen() {
-  return (
-    <Screen>
-      <AppText variant="title">{entriesCopy.deposits}</AppText>
-      <AppText>{entriesCopy.placeholder}</AppText>
-      <Link href="/boost" asChild>
-        <TextButton label={entriesCopy.boostButton} />
-      </Link>
-    </Screen>
-  );
+/** Deposits tab. The screen itself lives in features/entries (routes stay thin). */
+export default function DepositsRoute() {
+  return <DepositsScreen />;
 }

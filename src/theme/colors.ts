@@ -36,6 +36,10 @@ const light = {
   highlight: '#F2C55C',
   /** Text and icon on highlight. */
   onHighlight: '#3D2A00',
+  /** Soft version of the highlight, e.g. the small "Boost" pill (All deposits.png). */
+  highlightSoft: '#F6EDD8',
+  /** Text and icon on highlightSoft. */
+  onHighlightSoft: '#6E4800',
 
   effort: { background: '#E2EFEA', foreground: '#2E6B5E' },
   success: { background: '#F6EDD8', foreground: '#8A5A00' },

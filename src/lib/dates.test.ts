@@ -1,9 +1,16 @@
 import {
+  isAfterDay,
+  isBeforeDay,
+  isSameDay,
   firstDayOfLastDays,
   formatLongDate,
+  formatMonthName,
+  formatShortDate,
   formatTime,
   getGreetingPeriod,
   getTimeParts,
+  monthWeeks,
+  parseDateKey,
   parseTimeKey,
   stepHour,
   stepMinute,
@@ -189,5 +196,69 @@ describe('firstDayOfLastDays', () => {
   test('across the spring daylight-saving change, just after midnight', () => {
     // Clocks jump forward on 2026-03-29 in Europe; the day count must not drift.
     expect(firstDayOfLastDays(30, new Date(2026, 3, 10, 0, 30))).toBe('2026-03-12');
+  });
+});
+
+describe('parseDateKey', () => {
+  test('is that local day at midnight', () => {
+    expect(parseDateKey('2026-11-13')).toEqual(new Date(2026, 10, 13));
+  });
+
+  test('round-trips with toDateKey', () => {
+    expect(toDateKey(parseDateKey('2028-02-29'))).toBe('2028-02-29');
+  });
+});
+
+describe('monthWeeks', () => {
+  const days = (weeks: ReturnType<typeof monthWeeks>) =>
+    weeks.map((week) => week.map((slot) => slot?.day ?? null));
+
+  test('November 2026 starts on a Sunday: six blanks, then the 1st', () => {
+    const weeks = monthWeeks(new Date(2026, 10, 13));
+    expect(days(weeks)[0]).toEqual([null, null, null, null, null, null, 1]);
+    expect(days(weeks)[1]).toEqual([2, 3, 4, 5, 6, 7, 8]);
+    expect(weeks[1][0]).toEqual({ key: '2026-11-02', day: 2 });
+  });
+
+  test('pads the last week and covers every day once', () => {
+    const weeks = monthWeeks(new Date(2026, 10, 1));
+    expect(weeks).toHaveLength(6);
+    expect(days(weeks)[5]).toEqual([30, null, null, null, null, null, null]);
+    expect(weeks.flat().filter(Boolean)).toHaveLength(30);
+  });
+
+  test('a month starting on Monday has no leading blanks', () => {
+    // June 2026 starts on a Monday.
+    expect(days(monthWeeks(new Date(2026, 5, 20)))[0]).toEqual([1, 2, 3, 4, 5, 6, 7]);
+  });
+
+  test('February in a leap year has 29 days', () => {
+    expect(
+      monthWeeks(new Date(2028, 1, 10))
+        .flat()
+        .filter(Boolean),
+    ).toHaveLength(29);
+  });
+});
+
+describe('formatMonthName / formatShortDate', () => {
+  test('"November" and "Fri, Nov 13"', () => {
+    const date = new Date(2026, 10, 13, 20, 0);
+    expect(formatMonthName(date)).toBe('November');
+    expect(formatShortDate(date)).toBe('Fri, Nov 13');
+  });
+});
+
+describe('day comparisons', () => {
+  test('isSameDay', () => {
+    expect(isSameDay('2026-11-13', '2026-11-13')).toBe(true);
+    expect(isSameDay('2026-11-13', '2026-11-14')).toBe(false);
+  });
+
+  test('isBeforeDay and isAfterDay work across months and years', () => {
+    expect(isBeforeDay('2026-11-30', '2026-12-01')).toBe(true);
+    expect(isAfterDay('2027-01-01', '2026-12-31')).toBe(true);
+    expect(isBeforeDay('2026-11-13', '2026-11-13')).toBe(false);
+    expect(isAfterDay('2026-11-13', '2026-11-13')).toBe(false);
   });
 });

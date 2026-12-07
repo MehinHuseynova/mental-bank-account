@@ -84,6 +84,21 @@ export function todayKey(now: Date = new Date()): string {
   return toDateKey(now);
 }
 
+/** True if both keys are the same day. */
+export function isSameDay(a: string, b: string): boolean {
+  return a === b;
+}
+
+/** True if day `a` comes before day `b`. Keys sort like dates (`YYYY-MM-DD`), so string order works. */
+export function isBeforeDay(a: string, b: string): boolean {
+  return a < b;
+}
+
+/** True if day `a` comes after day `b`. */
+export function isAfterDay(a: string, b: string): boolean {
+  return a > b;
+}
+
 /** 21:30 → "21:30". The storage format for a time of day: always 24h `HH:mm`. */
 export function toTimeKey(time: TimeOfDay): string {
   return `${pad2(time.hour)}:${pad2(time.minute)}`;
@@ -137,4 +152,50 @@ export function getGreetingPeriod(now: Date = new Date()): GreetingPeriod {
  */
 export function firstDayOfLastDays(days: number, now: Date = new Date()): string {
   return toDateKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() - (days - 1)));
+}
+
+/** "2026-11-13" → that local day at 00:00. Expects a valid key (see toDateKey). */
+export function parseDateKey(key: string): Date {
+  const [year, month, day] = key.split('-').map(Number);
+  return new Date(year, month - 1, day);
+}
+
+/** One day in a month calendar. */
+export type CalendarDay = { key: string; day: number };
+
+/**
+ * The month of `date` as weeks, Monday first (§7). Every week has 7 slots: a day of the
+ * month, or null for the empty slots before the 1st and after the last day.
+ */
+export function monthWeeks(date: Date): (CalendarDay | null)[][] {
+  const year = date.getFullYear();
+  const month = date.getMonth();
+  // getDay() is 0 for Sunday; shift so Monday is 0 and Sunday is 6.
+  const leadingBlanks = (new Date(year, month, 1).getDay() + 6) % 7;
+  // Day 0 of the next month is the last day of this one.
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+  const slots: (CalendarDay | null)[] = Array.from({ length: leadingBlanks }, () => null);
+  for (let day = 1; day <= daysInMonth; day++) {
+    slots.push({ key: toDateKey(new Date(year, month, day)), day });
+  }
+  while (slots.length % 7 !== 0) {
+    slots.push(null);
+  }
+
+  const weeks: (CalendarDay | null)[][] = [];
+  for (let i = 0; i < slots.length; i += 7) {
+    weeks.push(slots.slice(i, i + 7));
+  }
+  return weeks;
+}
+
+/** "November". English (US) for now, like formatLongDate. */
+export function formatMonthName(date: Date): string {
+  return date.toLocaleDateString('en-US', { month: 'long' });
+}
+
+/** "Fri, Nov 13". English (US) for now, like formatLongDate. */
+export function formatShortDate(date: Date): string {
+  return date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
 }
