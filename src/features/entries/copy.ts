@@ -84,6 +84,16 @@ export const entriesCopy = {
       placeholder: 'Spoke up without rehearsing first',
     },
   },
+  /** "I need a boost" (I need a boost.png). */
+  boost: {
+    title: "Look at what you've built.",
+    /** N = the number of deposits (days), like the balance. */
+    subtitle: (count: number) => `Real things you did. ${count} so far.`,
+    /** Above each card's text, e.g. "Progress · Nov 10". */
+    cardMeta: (field: string, date: string) => `${field} · ${date}`,
+    again: 'Boost me again',
+    empty: 'Nothing here yet. Your first deposit will show up here.',
+  },
   /** Shown after the first save of the day (Deposit made.png). */
   depositMade: {
     badge: '+1 deposit',
@@ -130,6 +140,4 @@ export const entriesCopy = {
     locked: 'Locked',
     empty: 'Your deposits will show up here.',
   },
-  // Temporary: shown on screens not built yet. Remove once every screen is real.
-  placeholder: 'Placeholder: built in a later ticket.',
 } as const;

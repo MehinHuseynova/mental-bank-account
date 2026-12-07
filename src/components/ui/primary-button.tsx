@@ -8,10 +8,20 @@ type PrimaryButtonProps = Omit<PressableProps, 'children' | 'style'> & {
   label: string;
   /** Optional SF Symbol before the label, e.g. "plus". */
   icon?: SFSymbol;
+  /** 'primary' (green, default) or 'boost' (blue, on the Boost screen). */
+  tone?: 'primary' | 'boost';
 };
 
 /** Full-width filled button for the main action on a screen. Faded while disabled. */
-export function PrimaryButton({ label, icon, disabled, ...rest }: PrimaryButtonProps) {
+export function PrimaryButton({
+  label,
+  icon,
+  tone = 'primary',
+  disabled,
+  ...rest
+}: PrimaryButtonProps) {
+  const background = tone === 'boost' ? colors.boostButton : colors.primary;
+  const foreground = tone === 'boost' ? 'onBoostButton' : 'onPrimary';
   return (
     <Pressable
       accessibilityRole="button"
@@ -19,7 +29,12 @@ export function PrimaryButton({ label, icon, disabled, ...rest }: PrimaryButtonP
       accessibilityLabel={label}
       accessibilityState={{ disabled: !!disabled }}
       disabled={disabled}
-      style={({ pressed }) => [styles.base, pressed && styles.pressed, disabled && styles.disabled]}
+      style={({ pressed }) => [
+        styles.base,
+        { backgroundColor: background },
+        pressed && styles.pressed,
+        disabled && styles.disabled,
+      ]}
       {...rest}
     >
       {icon ? (
@@ -27,12 +42,12 @@ export function PrimaryButton({ label, icon, disabled, ...rest }: PrimaryButtonP
           name={icon}
           size={sizes.icon.regular}
           weight="bold"
-          tintColor={colors.onPrimary}
+          tintColor={colors[foreground]}
         />
       ) : null}
       {/* flexShrink lets a long label wrap inside the button (Dynamic Type) instead of
           being pushed past its edge by the icon. */}
-      <AppText variant="button" style={styles.label}>
+      <AppText variant="button" color={foreground} style={styles.label}>
         {label}
       </AppText>
     </Pressable>
@@ -43,7 +58,6 @@ const styles = StyleSheet.create({
   base: {
     minHeight: sizes.buttonHeight,
     borderRadius: radii.button,
-    backgroundColor: colors.primary,
     flexDirection: 'row',
     gap: spacing[2],
     alignItems: 'center',

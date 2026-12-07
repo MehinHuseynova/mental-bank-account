@@ -17,6 +17,8 @@ export const fonts = {
  */
 export const textStyles = {
   title: { fontFamily: fonts.extraBold, fontSize: 34, lineHeight: 40 },
+  /** Smaller screen title next to an icon, e.g. "Look at what you've built." (Boost). */
+  titleSmall: { fontFamily: fonts.extraBold, fontSize: 28, lineHeight: 34 },
   body: { fontFamily: fonts.regular, fontSize: 17, lineHeight: 26 },
   eyebrow: {
     fontFamily: fonts.bold,

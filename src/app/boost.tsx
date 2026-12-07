@@ -1,14 +1,22 @@
-import { AppText } from '@/components/ui/app-text';
-import { Screen } from '@/components/ui/screen';
+import { Stack, useLocalSearchParams } from 'expo-router';
+
+import { BoostScreen } from '@/features/entries/components/boost-screen';
 import { entriesCopy } from '@/features/entries/copy';
 
-/** "I need a boost": random past deposits. Pushed screen with a back button. Placeholder. */
-export default function BoostScreen() {
+/**
+ * "I need a boost", pushed from Today or Deposits. The back button names where the
+ * user came from ("‹ Today" / "‹ Deposits"), passed as `from` by the caller.
+ */
+export default function BoostRoute() {
+  const { from } = useLocalSearchParams<{ from?: 'today' | 'deposits' }>();
   return (
-    // The native header already covers the top safe area.
-    <Screen edges={['left', 'right']}>
-      <AppText variant="title">{entriesCopy.boostButton}</AppText>
-      <AppText>{entriesCopy.placeholder}</AppText>
-    </Screen>
+    <>
+      <Stack.Screen
+        options={{
+          headerBackTitle: from === 'deposits' ? entriesCopy.deposits : entriesCopy.today,
+        }}
+      />
+      <BoostScreen />
+    </>
   );
 }

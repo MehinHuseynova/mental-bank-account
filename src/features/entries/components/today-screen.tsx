@@ -54,7 +54,7 @@ export function TodayScreen() {
       <HighlightButton
         label={entriesCopy.boostButton}
         icon="star"
-        onPress={() => openOnce('/boost')}
+        onPress={() => openOnce({ pathname: '/boost', params: { from: 'today' } })}
       />
     </ScrollView>
   );

@@ -200,6 +200,11 @@ export function formatMonthName(date: Date): string {
   return date.toLocaleDateString('en-US', { month: 'long' });
 }
 
+/** "Nov 13". English (US) for now, like formatLongDate. */
+export function formatMonthDay(date: Date): string {
+  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+}
+
 /** "Fri, Nov 13". English (US) for now, like formatLongDate. */
 export function formatShortDate(date: Date): string {
   return date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
