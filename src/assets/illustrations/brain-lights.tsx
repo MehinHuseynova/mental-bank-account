@@ -12,7 +12,8 @@ const HALO_OPACITY = 0.7;
 /** viewBox is 200 × 160, so height = width × 0.8. */
 const ASPECT_RATIO = 160 / 200;
 
-const BRAIN_PATH =
+/** The brain outline (viewBox 200 × 160), shared with the year brain. */
+export const BRAIN_PATH =
   'M34,104 C16,100 8,82 16,68 C8,52 20,34 38,34 C42,18 62,10 78,18 C90,6 114,6 124,16 C140,8 162,14 168,30 C186,32 196,50 188,66 C198,80 190,100 172,104 C170,118 152,126 138,118 C130,128 116,130 106,124 L104,146 C104,152 94,152 94,146 L92,122 C76,126 56,124 48,112 C44,110 38,108 34,104 Z';
 
 /** Coin positions [cx, cy] from the SVG: 24 lit and 6 empty ("24 of 30 days"). */
@@ -51,39 +52,13 @@ const EMPTY: readonly (readonly [number, number])[] = [
   [86, 110],
 ];
 
-type Spot = readonly [number, number];
-
 /**
- * All 30 spots in fill order: from the bottom row up, left to right within a row,
- * so the brain fills up like a jar as deposits come in.
+ * The onboarding illustration (Welcome page): exactly the design's pattern of 24 lit
+ * and 6 empty coins. Today and "Deposit made" use the year brain (brain-year.tsx).
  */
-const FILL_ORDER: readonly Spot[] = [...LIT, ...EMPTY].sort(
-  ([ax, ay], [bx, by]) => by - ay || ax - bx,
-);
-
-/** How many lights the brain has (one per day of the last 30). */
-export const BRAIN_LIGHT_COUNT = FILL_ORDER.length;
-
-/**
- * Which spots are lit and which are empty. Without a count: exactly the design's
- * pattern (the onboarding illustration). With a count: the lowest `litCount` spots.
- */
-export function splitSpots(litCount?: number): { lit: Spot[]; empty: Spot[] } {
-  if (litCount === undefined) {
-    return { lit: [...LIT], empty: [...EMPTY] };
-  }
-  return { lit: FILL_ORDER.slice(0, litCount), empty: FILL_ORDER.slice(litCount) };
-}
-
-type BrainLightsProps = {
-  width: number;
-  /** How many lights are on (0–30), filled from the bottom. Without it: the design's pattern. */
-  litCount?: number;
-};
-
-/** Brain outline filled with coins ("lights"). Decorative: the text next to it explains it. */
-export function BrainLights({ width, litCount }: BrainLightsProps) {
-  const { lit, empty } = splitSpots(litCount);
+export function BrainLights({ width }: { width: number }) {
+  const lit = LIT;
+  const empty = EMPTY;
   return (
     <Svg width={width} height={width * ASPECT_RATIO} viewBox="0 0 200 160">
       <Defs>

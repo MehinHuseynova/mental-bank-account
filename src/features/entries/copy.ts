@@ -18,6 +18,14 @@ export const entriesCopy = {
     label: 'Your balance',
     unit: (count: number) => (count === 1 ? 'deposit' : 'deposits'),
     caption: 'Each light is a deposit',
+    /**
+     * Replaces the caption in a new year until its first deposit, so the empty brain
+     * doesn't feel like a loss.
+     */
+    newYear: (count: number, year: number) =>
+      count === 1
+        ? `New year, fresh brain. Your deposit from ${year} is still in your balance.`
+        : `New year, fresh brain. All ${count} deposits from ${year} are still in your balance.`,
   },
   /** Today: the green card while today's deposit is still open. */
   todayOpen: {

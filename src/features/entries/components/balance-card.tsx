@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
-import { BRAIN_LIGHT_COUNT, BrainLights } from '@/assets/illustrations/brain-lights';
+import { BrainYear } from '@/assets/illustrations/brain-year';
 import { AppText } from '@/components/ui/app-text';
 import { Card } from '@/components/ui/card';
 import { entriesCopy } from '@/features/entries/copy';
@@ -9,12 +9,19 @@ import { colors, maxFontScale, sizes, spacing } from '@/theme';
 type BalanceCardProps = {
   /** Days with a deposit, ever: the balance. */
   totalCount: number;
-  /** Days with a deposit in the last 30 days: how many lights are on. */
-  lastDaysCount: number;
+  /** Deposits this calendar year: how many lights are on. */
+  yearCount: number;
+  /** Last year's deposits, for the note shown until this year's first deposit. */
+  lastYear: { year: number; count: number };
 };
 
 /** Today's balance: the total in big numbers, next to the brain with one light per recent deposit. */
-export function BalanceCard({ totalCount, lastDaysCount }: BalanceCardProps) {
+export function BalanceCard({ totalCount, yearCount, lastYear }: BalanceCardProps) {
+  // A new year starts with an empty brain: until its first deposit, say why that's fine.
+  const caption =
+    yearCount === 0 && lastYear.count > 0
+      ? entriesCopy.balance.newYear(lastYear.count, lastYear.year)
+      : entriesCopy.balance.caption;
   const copy = entriesCopy.balance;
   return (
     // `accessible` groups the card, so VoiceOver reads it as one item:
@@ -28,13 +35,10 @@ export function BalanceCard({ totalCount, lastDaysCount }: BalanceCardProps) {
           {totalCount}
         </AppText>
         <AppText variant="cardTitle">{copy.unit(totalCount)}</AppText>
-        <AppText variant="cardText">{copy.caption}</AppText>
+        <AppText variant="cardText">{caption}</AppText>
       </View>
       <View style={styles.circle}>
-        <BrainLights
-          width={sizes.brainCard}
-          litCount={Math.min(lastDaysCount, BRAIN_LIGHT_COUNT)}
-        />
+        <BrainYear width={sizes.brainCard} litCount={yearCount} />
       </View>
     </Card>
   );

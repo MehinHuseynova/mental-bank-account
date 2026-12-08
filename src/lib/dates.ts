@@ -150,15 +150,6 @@ export function getGreetingPeriod(now: Date = new Date()): GreetingPeriod {
   return 'evening';
 }
 
-/**
- * The date key of the first day in "the last `days` days", today included:
- * with days = 30 on 2026-11-30 that is 2026-11-01. Built with the Date constructor
- * (day − n), which handles month ends, leap years and daylight-saving changes.
- */
-export function firstDayOfLastDays(days: number, now: Date = new Date()): string {
-  return toDateKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() - (days - 1)));
-}
-
 /** "2026-11-13" → that local day at 00:00. Expects a valid key (see toDateKey). */
 export function parseDateKey(key: string): Date {
   const [year, month, day] = key.split('-').map(Number);
@@ -198,6 +189,11 @@ export function monthWeeks(date: Date): (CalendarDay | null)[][] {
 /** "November". English (US) for now, like formatLongDate. */
 export function formatMonthName(date: Date): string {
   return date.toLocaleDateString('en-US', { month: 'long' });
+}
+
+/** The first and last date key of a calendar year: 2026 → "2026-01-01" … "2026-12-31". */
+export function yearRange(year: number): { first: string; last: string } {
+  return { first: `${year}-01-01`, last: `${year}-12-31` };
 }
 
 /** "Nov 13". English (US) for now, like formatLongDate. */

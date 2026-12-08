@@ -2,20 +2,18 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 
-import { BRAIN_LIGHT_COUNT } from '@/assets/illustrations/brain-lights';
-import { firstDayOfLastDays, todayKey } from '@/lib/dates';
+import { todayKey, yearRange } from '@/lib/dates';
 import { countEntries, countEntriesBetween, getEntry, type Entry } from '@/lib/storage/entries';
-
-/** The brain's lights look back this many days (today included): one light per day. */
-const SUMMARY_DAYS = BRAIN_LIGHT_COUNT;
 
 export type TodaySummary = {
   /** The moment the summary was read; Today's date and greeting come from it. */
   now: Date;
   /** Today's deposit, or null while today is still open. */
   todayEntry: Entry | null;
-  /** Days with a deposit in the last SUMMARY_DAYS days. */
-  lastDaysCount: number;
+  /** Deposits this calendar year: the year brain's lights. */
+  yearCount: number;
+  /** Last calendar year and its deposits, for the "new year, fresh brain" note. */
+  lastYear: { year: number; count: number };
   /** Days with a deposit, ever. */
   totalCount: number;
   /** True if storage couldn't be read; the numbers above are then not real. */
@@ -26,11 +24,14 @@ export type TodaySummary = {
 function readSummary(): TodaySummary {
   const now = new Date();
   const today = todayKey(now);
+  const year = now.getFullYear();
+  const previous = yearRange(year - 1);
   try {
     return {
       now,
       todayEntry: getEntry(today),
-      lastDaysCount: countEntriesBetween(firstDayOfLastDays(SUMMARY_DAYS, now), today),
+      yearCount: countEntriesBetween(yearRange(year).first, today),
+      lastYear: { year: year - 1, count: countEntriesBetween(previous.first, previous.last) },
       totalCount: countEntries(today),
       loadFailed: false,
     };
@@ -38,7 +39,14 @@ function readSummary(): TodaySummary {
     if (__DEV__) {
       console.warn('Reading the Today summary failed:', error);
     }
-    return { now, todayEntry: null, lastDaysCount: 0, totalCount: 0, loadFailed: true };
+    return {
+      now,
+      todayEntry: null,
+      yearCount: 0,
+      lastYear: { year: year - 1, count: 0 },
+      totalCount: 0,
+      loadFailed: true,
+    };
   }
 }
 
