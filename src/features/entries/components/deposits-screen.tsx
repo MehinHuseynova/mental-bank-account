@@ -69,7 +69,13 @@ export function DepositsScreen() {
             <AppText color="textMuted">{copy.inAccount(entries.length)}</AppText>
           )}
         </View>
-        <PillButton label={copy.boost} icon="star" onPress={() => openOnce('/boost')} />
+        <PillButton
+          label={copy.boost}
+          icon="star"
+          // Nothing to show before the first deposit (or when storage can't be read).
+          disabled={entries.length === 0}
+          onPress={() => openOnce({ pathname: '/boost', params: { from: 'deposits' } })}
+        />
       </View>
 
       {loadFailed ? (

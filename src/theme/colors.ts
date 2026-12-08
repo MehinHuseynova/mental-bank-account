@@ -40,6 +40,12 @@ const light = {
   highlightSoft: '#F6EDD8',
   /** Text and icon on highlightSoft. */
   onHighlightSoft: '#6E4800',
+  /** Calm, blue-grey screen background, e.g. "I need a boost" (I need a boost.png). */
+  calmBackground: '#EAF0F4',
+  /** Calm blue for a main button on it, e.g. "Boost me again" (same blue as the P tile text). */
+  calm: '#2F5F8A',
+  /** Text and icon on calm. */
+  onCalm: '#FFFFFF',
 
   effort: { background: '#E2EFEA', foreground: '#2E6B5E' },
   success: { background: '#F6EDD8', foreground: '#8A5A00' },

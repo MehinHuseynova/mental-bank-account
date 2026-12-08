@@ -54,7 +54,9 @@ export function TodayScreen() {
       <HighlightButton
         label={entriesCopy.boostButton}
         icon="star"
-        onPress={() => openOnce('/boost')}
+        // Nothing to show before the first deposit (or when storage can't be read).
+        disabled={totalCount === 0}
+        onPress={() => openOnce({ pathname: '/boost', params: { from: 'today' } })}
       />
     </ScrollView>
   );

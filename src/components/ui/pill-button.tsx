@@ -26,12 +26,13 @@ type PillButtonProps = Omit<PressableProps, 'children' | 'style'> & {
   small?: boolean;
 };
 
-/** Soft pill button for a secondary action, e.g. "Boost" in a header or "Edit" in a card. */
+/** Soft pill button for a secondary action, e.g. "Boost" in a header or "Edit" in a card. Faded while disabled. */
 export function PillButton({
   label,
   icon,
   tone = 'highlight',
   small = false,
+  disabled,
   ...rest
 }: PillButtonProps) {
   const { background, foreground } = TONES[tone];
@@ -40,11 +41,14 @@ export function PillButton({
       accessibilityRole="button"
       // The label alone: otherwise VoiceOver also reads the icon's name.
       accessibilityLabel={label}
+      accessibilityState={{ disabled: !!disabled }}
+      disabled={disabled}
       hitSlop={small ? (sizes.touchTarget - sizes.pillSmall) / 2 : undefined}
       style={({ pressed }) => [
         small ? styles.small : styles.base,
         { backgroundColor: colors[background] },
         pressed && styles.pressed,
+        disabled && styles.disabled,
       ]}
       {...rest}
     >
@@ -83,5 +87,8 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: 0.85,
+  },
+  disabled: {
+    opacity: 0.4,
   },
 });

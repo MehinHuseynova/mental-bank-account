@@ -33,6 +33,10 @@ export const sizes = {
   /** Minimum touch target for anything tappable. */
   touchTarget: 44,
   buttonHeight: 56,
+  /** Round tile with the star at the top of "I need a boost". */
+  boostStar: 60,
+  /** The star symbol inside it. */
+  boostStarIcon: 28,
   /** Visible height of a small pill button inside a card, e.g. "Edit". */
   pillSmall: 32,
   tile: 48,

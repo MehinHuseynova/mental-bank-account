@@ -1,5 +1,6 @@
 import {
   addMonths,
+  formatMonthDay,
   formatMonthYear,
   isAfterDay,
   isBeforeDay,
@@ -314,5 +315,11 @@ describe('month navigation helpers', () => {
 
   test('monthWeeks puts the 1st under the right weekday (Feb 2027 starts on a Monday)', () => {
     expect(monthWeeks(new Date(2027, 1, 1))[0][0]?.day).toBe(1);
+  });
+});
+
+describe('formatMonthDay', () => {
+  test('short month and day', () => {
+    expect(formatMonthDay(new Date(2026, 10, 10))).toBe('Nov 10');
   });
 });
