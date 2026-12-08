@@ -56,7 +56,15 @@ Later ideas (not MVP): streaks, export, German/English, App Store release.
 - Keep changes small and focused on the current ticket. No unrequested extras.
 - Before saying a ticket is done: run `npx expo lint` and `npx tsc --noEmit`, and tell me what to check on my phone.
 - After every change to a screen or to app behavior, test it in the iOS Simulator before reporting back: open the screen, take a screenshot, compare it with the design in `design/`, and try the flow (taps, saving, edge cases). Fix what doesn't match, then tell me what you checked and what I should still check on my phone.
-- One branch per ticket, then a pull request (see ARCHITECTURE.md §13). Commit when I agree, with a clear message. Never push without asking.
+- After feature code or a bug fix, once lint, typecheck, tests and the Simulator check all pass, run this loop on your own:
+  1. Commit (clear message).
+  2. Run the `review-last-commit` skill.
+  3. Fix the important findings. Check each one against the code first; skip false alarms and say why. Test again (lint, typecheck, tests, Simulator if the UI or behavior changed).
+  4. Commit the fixes.
+  5. Review again. Repeat until a review finds nothing important, at most 3 review rounds; if important findings remain after that, stop and tell me.
+
+  Don't fix nits on your own: list them in your report and I'll decide.
+- One branch per ticket, then a pull request (see ARCHITECTURE.md §13). Commit as part of the review loop above; for other changes, commit when I agree. Never push or open a PR without asking.
 - Sometimes I'll write the code myself and ask you to review it. Then review it honestly; don't rewrite it.
 
 ## Design
