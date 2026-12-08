@@ -51,26 +51,39 @@ const EMPTY: readonly (readonly [number, number])[] = [
   [86, 110],
 ];
 
+type Spot = readonly [number, number];
+
 /**
- * All 30 spots in fill order: the design's 24 lit ones first, then its 6 empty ones.
- * So `litCount` 24 draws exactly the original design, and fewer lights leave the
- * last spots empty.
+ * All 30 spots in fill order: from the bottom row up, left to right within a row,
+ * so the brain fills up like a jar as deposits come in.
  */
-const SPOTS = [...LIT, ...EMPTY];
+const FILL_ORDER: readonly Spot[] = [...LIT, ...EMPTY].sort(
+  ([ax, ay], [bx, by]) => by - ay || ax - bx,
+);
 
 /** How many lights the brain has (one per day of the last 30). */
-export const BRAIN_LIGHT_COUNT = SPOTS.length;
+export const BRAIN_LIGHT_COUNT = FILL_ORDER.length;
+
+/**
+ * Which spots are lit and which are empty. Without a count: exactly the design's
+ * pattern (the onboarding illustration). With a count: the lowest `litCount` spots.
+ */
+export function splitSpots(litCount?: number): { lit: Spot[]; empty: Spot[] } {
+  if (litCount === undefined) {
+    return { lit: [...LIT], empty: [...EMPTY] };
+  }
+  return { lit: FILL_ORDER.slice(0, litCount), empty: FILL_ORDER.slice(litCount) };
+}
 
 type BrainLightsProps = {
   width: number;
-  /** How many lights are on (0–30). Defaults to the design's 24. */
+  /** How many lights are on (0–30), filled from the bottom. Without it: the design's pattern. */
   litCount?: number;
 };
 
 /** Brain outline filled with coins ("lights"). Decorative: the text next to it explains it. */
-export function BrainLights({ width, litCount = LIT.length }: BrainLightsProps) {
-  const lit = SPOTS.slice(0, litCount);
-  const empty = SPOTS.slice(litCount);
+export function BrainLights({ width, litCount }: BrainLightsProps) {
+  const { lit, empty } = splitSpots(litCount);
   return (
     <Svg width={width} height={width * ASPECT_RATIO} viewBox="0 0 200 160">
       <Defs>
