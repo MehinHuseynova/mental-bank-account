@@ -1,5 +1,6 @@
-import { Redirect } from 'expo-router';
+import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
+import { useEffect } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -23,9 +24,23 @@ export function BoostScreen() {
   const insets = useSafeAreaInsets();
 
   // The boost buttons are disabled before the first deposit, but a link can still open
-  // /boost directly (app scheme). With nothing to show, go to Today instead of a blank screen.
-  if (!loadFailed && cards.length === 0) {
-    return <Redirect href="/" />;
+  // /boost directly (app scheme). With nothing to show, leave instead of a blank screen:
+  // back to the tabs already underneath (the root layout's anchor), so the stack doesn't
+  // get a second copy of the tabs; only without anything underneath, replace with Today.
+  const nothingToShow = !loadFailed && cards.length === 0;
+  useEffect(() => {
+    if (!nothingToShow) {
+      return;
+    }
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace('/');
+    }
+  }, [nothingToShow]);
+
+  if (nothingToShow) {
+    return null;
   }
 
   return (
