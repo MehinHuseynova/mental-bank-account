@@ -24,18 +24,14 @@ export function BoostScreen() {
   const insets = useSafeAreaInsets();
 
   // The boost buttons are disabled before the first deposit, but a link can still open
-  // /boost directly (app scheme). With nothing to show, leave instead of a blank screen:
-  // back to the tabs already underneath (the root layout's anchor), so the stack doesn't
-  // get a second copy of the tabs; only without anything underneath, replace with Today.
+  // /boost directly (app scheme). With nothing to show, go to Today instead of a blank
+  // screen. dismissTo closes the screens above the existing Today (the root layout's
+  // anchor puts the tabs underneath), so the stack never gets a second copy of the tabs;
+  // if Today isn't in the stack, it replaces Boost with it. Running it twice is harmless.
   const nothingToShow = !loadFailed && cards.length === 0;
   useEffect(() => {
-    if (!nothingToShow) {
-      return;
-    }
-    if (router.canGoBack()) {
-      router.back();
-    } else {
-      router.replace('/');
+    if (nothingToShow) {
+      router.dismissTo('/');
     }
   }, [nothingToShow]);
 
@@ -74,7 +70,7 @@ export function BoostScreen() {
 
       {canShuffle ? (
         <View style={styles.footer}>
-          <PrimaryButton label={copy.again} icon="star.fill" tone="boost" onPress={again} />
+          <PrimaryButton label={copy.again} icon="star.fill" tone="calm" onPress={again} />
         </View>
       ) : null}
     </View>
@@ -110,7 +106,7 @@ function BoostCardView({ card }: { card: BoostCard }) {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: colors.boostBackground,
+    backgroundColor: colors.calmBackground,
   },
   flex: {
     flex: 1,

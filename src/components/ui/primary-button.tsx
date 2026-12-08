@@ -8,8 +8,8 @@ type PrimaryButtonProps = Omit<PressableProps, 'children' | 'style'> & {
   label: string;
   /** Optional SF Symbol before the label, e.g. "plus". */
   icon?: SFSymbol;
-  /** 'primary' (green, default) or 'boost' (blue, on the Boost screen). */
-  tone?: 'primary' | 'boost';
+  /** 'primary' (green, default) or 'calm' (blue, e.g. on a calm background). */
+  tone?: 'primary' | 'calm';
 };
 
 /** Full-width filled button for the main action on a screen. Faded while disabled. */
@@ -20,8 +20,8 @@ export function PrimaryButton({
   disabled,
   ...rest
 }: PrimaryButtonProps) {
-  const background = tone === 'boost' ? colors.boostButton : colors.primary;
-  const foreground = tone === 'boost' ? 'onBoostButton' : 'onPrimary';
+  const background = tone === 'calm' ? colors.calm : colors.primary;
+  const foreground = tone === 'calm' ? 'onCalm' : 'onPrimary';
   return (
     <Pressable
       accessibilityRole="button"

@@ -75,7 +75,7 @@ function RootStack() {
             headerShown: true,
             title: '',
             headerShadowVisible: false,
-            headerStyle: { backgroundColor: colors.boostBackground },
+            headerStyle: { backgroundColor: colors.calmBackground },
             headerTintColor: colors.textPrimary,
             // The label ("Today" / "Deposits") is set by src/app/boost.tsx; without it iOS
             // would show the previous route's name, "(tabs)".
