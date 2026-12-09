@@ -34,28 +34,13 @@ export function getEntry(date: string): Entry | null {
 
 /**
  * How many days up to `upToDate` (today, included) have a deposit: the balance.
- * A deposit dated after today (see below) doesn't count until its day arrives.
+ * A deposit dated after today (possible after moving to an earlier timezone) doesn't
+ * count until its day arrives.
  */
 export function countEntries(upToDate: string): number {
   const row = getDatabase().getFirstSync<{ count: number }>(
     'SELECT COUNT(*) AS count FROM entries WHERE date <= ?',
     upToDate,
-  );
-  return row?.count ?? 0;
-}
-
-/**
- * How many days from `fromDate` to `toDate` (date keys, both included) have a deposit.
- * Date keys sort like dates (`YYYY-MM-DD`), so `BETWEEN` is a correct day comparison.
- *
- * The upper bound matters: after moving to an earlier timezone, a deposit can be dated
- * "tomorrow" by the new local date, and it must not count yet (e.g. in this year's count).
- */
-export function countEntriesBetween(fromDate: string, toDate: string): number {
-  const row = getDatabase().getFirstSync<{ count: number }>(
-    'SELECT COUNT(*) AS count FROM entries WHERE date BETWEEN ? AND ?',
-    fromDate,
-    toDate,
   );
   return row?.count ?? 0;
 }

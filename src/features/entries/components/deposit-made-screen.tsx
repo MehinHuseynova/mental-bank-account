@@ -3,7 +3,7 @@ import { useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { BrainYear } from '@/assets/illustrations/brain-year';
+import { BrainDots } from '@/assets/illustrations/brain-dots';
 import { AppText } from '@/components/ui/app-text';
 import { Card } from '@/components/ui/card';
 import { PrimaryButton } from '@/components/ui/primary-button';
@@ -28,12 +28,12 @@ type DepositMadeScreenProps = {
 };
 
 /**
- * Shown after the first save of the day (not after an edit): the brain with one more
- * light, the new balance, the next reminder, and two ways out.
+ * Shown after the first save of the day (not after an edit): the brain illustration,
+ * the new balance, the next reminder, and two ways out.
  */
 export function DepositMadeScreen({ savedFor, onDone, onSeeAll }: DepositMadeScreenProps) {
   // Read once, for the saved day (see useDaySummaryOnce).
-  const { totalCount, yearCount, loadFailed } = useDaySummaryOnce(savedFor);
+  const { totalCount, loadFailed } = useDaySummaryOnce(savedFor);
   const reminder = useReminderSettings();
   // Insets from the hook, like the deposit form: inside a fullScreenModal the native
   // SafeAreaView measured 0.
@@ -62,7 +62,7 @@ export function DepositMadeScreen({ savedFor, onDone, onSeeAll }: DepositMadeScr
     >
       <View style={styles.content}>
         <View style={styles.illustration}>
-          <BrainYear width={BRAIN_WIDTH} litCount={yearCount} />
+          <BrainDots width={BRAIN_WIDTH} />
           <View style={styles.badge}>
             <AppText variant="label" color="onPrimary">
               {copy.badge}

@@ -7,25 +7,20 @@ import { colors } from '@/theme';
 /** viewBox is 200 × 160, like the onboarding brain, so height = width × 0.8. */
 const ASPECT_RATIO = 160 / 200;
 
-/** The lit halos use the same fixed opacity as the onboarding brain (ARCHITECTURE §6). */
+/** The gold halos use the same fixed opacity as the onboarding brain (ARCHITECTURE §6). */
 const HALO_OPACITY = 0.7;
 
-/**
- * Dot sizes in viewBox units. The grid spacing is 6.9, so lit halos (3.45) just touch
- * and lit areas read as one gold surface; empty dots stay small but visible.
- */
-const LIT_HALO_R = 3.45;
-const LIT_CORE_R = 2.8;
-const EMPTY_R = 1.3;
-const EMPTY_OPACITY = 0.9;
+/** Dot sizes in viewBox units (grid spacing 6.9). */
+const GOLD_HALO_R = 3.45;
+const GOLD_CORE_R = 2.8;
+const GRID_R = 1.3;
+const GRID_OPACITY = 0.9;
 
 /**
- * 366 dot positions [cx, cy] inside the brain (not the stem), in fill order: bottom row
- * first, and within a row from its middle outwards, so the lights stay together and fill
- * up like a jar. Generated once: a hex grid with spacing 6.9, keeping only points at
- * least 3 units inside the outline; rows bottom up, first 366 kept.
+ * The faint dot grid inside the brain (not the stem). Generated once: a hex grid with
+ * spacing 6.9, keeping only points at least 3 units inside the outline.
  */
-const SPOTS: readonly (readonly [number, number])[] = [
+const GRID: readonly (readonly [number, number])[] = [
   [117.9, 121.5],
   [111, 121.5],
   [124.8, 121.5],
@@ -394,56 +389,82 @@ const SPOTS: readonly (readonly [number, number])[] = [
   [59.2, 20],
 ];
 
-/** One dot per day of a year (366 covers leap years). */
-export const BRAIN_YEAR_SPOTS = SPOTS.length;
-
-type BrainYearProps = {
-  width: number;
-  /** Deposits this calendar year: that many dots light up, from the bottom. */
-  litCount: number;
-};
+/**
+ * 36 gold dots at fixed, scattered grid positions (picked once at random, at least 14
+ * units apart). Decoration only: they show no data.
+ */
+const GOLD: readonly (readonly [number, number])[] = [
+  [59.2, 20],
+  [114.4, 20],
+  [148.9, 20],
+  [76.5, 25.9],
+  [131.7, 25.9],
+  [100.6, 31.9],
+  [162.7, 31.9],
+  [41.9, 37.9],
+  [73, 43.9],
+  [121.3, 43.9],
+  [176.5, 43.9],
+  [55.7, 49.8],
+  [104.1, 49.8],
+  [159.3, 49.8],
+  [17.8, 55.8],
+  [35, 61.8],
+  [69.5, 61.8],
+  [131.7, 61.8],
+  [93.7, 67.8],
+  [114.4, 67.8],
+  [162.7, 67.8],
+  [176.5, 79.7],
+  [35, 85.7],
+  [104.1, 85.7],
+  [124.8, 85.7],
+  [59.2, 91.7],
+  [86.8, 91.7],
+  [155.8, 91.7],
+  [173.1, 97.6],
+  [38.5, 103.6],
+  [114.4, 103.6],
+  [55.7, 109.6],
+  [138.6, 109.6],
+  [159.3, 109.6],
+  [79.9, 115.6],
+  [111, 121.5],
+];
 
 /**
- * The year brain on Today and "Deposit made": one small light per deposit this year,
- * filling up like a jar. Starts empty each January. Decorative: the text next to it explains it.
+ * The brain on Today and "Deposit made": a static illustration (a faint dot grid with
+ * scattered gold dots). It shows no data. Decorative: the text next to it explains the screen.
  */
-// memo: up to ~1,100 SVG nodes, so skip re-rendering when width and count are unchanged.
-export const BrainYear = memo(function BrainYear({ width, litCount }: BrainYearProps) {
-  const lit = Math.max(0, Math.min(litCount, BRAIN_YEAR_SPOTS));
+// memo: ~440 SVG nodes and only `width` as a prop, so skip re-rendering when it's unchanged.
+export const BrainDots = memo(function BrainDots({ width }: { width: number }) {
   return (
     <Svg width={width} height={width * ASPECT_RATIO} viewBox="0 0 200 160">
       <Defs>
-        <ClipPath id="brainYearClip">
+        <ClipPath id="brainDotsClip">
           <Path d={BRAIN_PATH} />
         </ClipPath>
       </Defs>
 
       <Path d={BRAIN_PATH} fill={colors.illustrationFill} />
 
-      <G clipPath="url(#brainYearClip)">
-        {SPOTS.map(([cx, cy], i) =>
-          i < lit ? (
-            <G key={i}>
-              <Circle
-                cx={cx}
-                cy={cy}
-                r={LIT_HALO_R}
-                fill={colors.coinHalo}
-                opacity={HALO_OPACITY}
-              />
-              <Circle cx={cx} cy={cy} r={LIT_CORE_R} fill={colors.coin} />
-            </G>
-          ) : (
-            <Circle
-              key={i}
-              cx={cx}
-              cy={cy}
-              r={EMPTY_R}
-              fill={colors.coinEmpty}
-              opacity={EMPTY_OPACITY}
-            />
-          ),
-        )}
+      <G clipPath="url(#brainDotsClip)">
+        {GRID.map(([cx, cy]) => (
+          <Circle
+            key={`grid-${cx}-${cy}`}
+            cx={cx}
+            cy={cy}
+            r={GRID_R}
+            fill={colors.coinEmpty}
+            opacity={GRID_OPACITY}
+          />
+        ))}
+        {GOLD.map(([cx, cy]) => (
+          <G key={`gold-${cx}-${cy}`}>
+            <Circle cx={cx} cy={cy} r={GOLD_HALO_R} fill={colors.coinHalo} opacity={HALO_OPACITY} />
+            <Circle cx={cx} cy={cy} r={GOLD_CORE_R} fill={colors.coin} />
+          </G>
+        ))}
       </G>
 
       <Path

@@ -21,7 +21,6 @@ import {
   toDateKey,
   toggleMeridiem,
   toTimeOfDay,
-  firstDayOfYear,
   todayKey,
   msUntilNextMidnight,
   toTimeKey,
@@ -299,13 +298,6 @@ describe('month navigation helpers', () => {
 describe('formatMonthDay', () => {
   test('short month and day', () => {
     expect(formatMonthDay(new Date(2026, 10, 10))).toBe('Nov 10');
-  });
-});
-
-describe('firstDayOfYear', () => {
-  test('January 1st of the same year', () => {
-    expect(firstDayOfYear('2026-12-09')).toBe('2026-01-01');
-    expect(firstDayOfYear('2027-01-01')).toBe('2027-01-01');
   });
 });
 
