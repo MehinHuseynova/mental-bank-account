@@ -18,9 +18,6 @@ const LIT_HALO_R = 3.45;
 const LIT_CORE_R = 2.8;
 const EMPTY_R = 1.3;
 const EMPTY_OPACITY = 0.9;
-/** Ring around the newest light, so a single new deposit is easy to spot. */
-const NEWEST_RING_R = 5;
-const NEWEST_RING_WIDTH = 1.4;
 
 /**
  * 366 dot positions [cx, cy] inside the brain (not the stem), in fill order: bottom row
@@ -408,7 +405,7 @@ type BrainYearProps = {
 
 /**
  * The year brain on Today and "Deposit made": one small light per deposit this year,
- * filling up like a jar; the newest light has a ring. Starts empty each January. Decorative: the text next to it explains it.
+ * filling up like a jar. Starts empty each January. Decorative: the text next to it explains it.
  */
 // memo: up to ~1,100 SVG nodes, so skip re-rendering when width and count are unchanged.
 export const BrainYear = memo(function BrainYear({ width, litCount }: BrainYearProps) {
@@ -447,16 +444,6 @@ export const BrainYear = memo(function BrainYear({ width, litCount }: BrainYearP
             />
           ),
         )}
-        {lit > 0 ? (
-          <Circle
-            cx={SPOTS[lit - 1][0]}
-            cy={SPOTS[lit - 1][1]}
-            r={NEWEST_RING_R}
-            fill="none"
-            stroke={colors.coin}
-            strokeWidth={NEWEST_RING_WIDTH}
-          />
-        ) : null}
       </G>
 
       <Path
