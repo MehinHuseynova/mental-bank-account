@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
-import { BRAIN_LIGHT_COUNT, BrainLights } from '@/assets/illustrations/brain-lights';
+import { BrainYear } from '@/assets/illustrations/brain-year';
 import { AppText } from '@/components/ui/app-text';
 import { Card } from '@/components/ui/card';
 import { entriesCopy } from '@/features/entries/copy';
@@ -9,12 +9,12 @@ import { colors, maxFontScale, sizes, spacing } from '@/theme';
 type BalanceCardProps = {
   /** Days with a deposit, ever: the balance. */
   totalCount: number;
-  /** Days with a deposit in the last 30 days: how many lights are on. */
-  lastDaysCount: number;
+  /** Deposits this calendar year: how many lights are on. */
+  yearCount: number;
 };
 
-/** Today's balance: the total in big numbers, next to the brain with one light per recent deposit. */
-export function BalanceCard({ totalCount, lastDaysCount }: BalanceCardProps) {
+/** Today's balance: the total in big numbers, next to the year brain (one light per deposit this year). */
+export function BalanceCard({ totalCount, yearCount }: BalanceCardProps) {
   const copy = entriesCopy.balance;
   return (
     // `accessible` groups the card, so VoiceOver reads it as one item:
@@ -31,10 +31,7 @@ export function BalanceCard({ totalCount, lastDaysCount }: BalanceCardProps) {
         <AppText variant="cardText">{copy.caption}</AppText>
       </View>
       <View style={styles.circle}>
-        <BrainLights
-          width={sizes.brainCard}
-          litCount={Math.min(lastDaysCount, BRAIN_LIGHT_COUNT)}
-        />
+        <BrainYear width={sizes.brainCard} litCount={yearCount} />
       </View>
     </Card>
   );

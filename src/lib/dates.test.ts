@@ -7,7 +7,6 @@ import {
   isDayInMonth,
   isMonthBefore,
   isSameDay,
-  firstDayOfLastDays,
   formatLongDate,
   formatMonthName,
   formatShortDate,
@@ -22,6 +21,7 @@ import {
   toDateKey,
   toggleMeridiem,
   toTimeOfDay,
+  yearRange,
   todayKey,
   toTimeKey,
   type TimeOfDay,
@@ -188,29 +188,6 @@ describe('getGreetingPeriod', () => {
   });
 });
 
-describe('firstDayOfLastDays', () => {
-  test('30 days, today included', () => {
-    expect(firstDayOfLastDays(30, new Date(2026, 10, 30, 21, 0))).toBe('2026-11-01');
-  });
-
-  test('1 day is just today', () => {
-    expect(firstDayOfLastDays(1, new Date(2026, 10, 30, 0, 5))).toBe('2026-11-30');
-  });
-
-  test('crosses into the previous month and year', () => {
-    expect(firstDayOfLastDays(30, new Date(2027, 0, 10, 8, 0))).toBe('2026-12-12');
-  });
-
-  test('leap year February', () => {
-    expect(firstDayOfLastDays(30, new Date(2028, 2, 1, 12, 0))).toBe('2028-02-01');
-  });
-
-  test('across the spring daylight-saving change, just after midnight', () => {
-    // Clocks jump forward on 2026-03-29 in Europe; the day count must not drift.
-    expect(firstDayOfLastDays(30, new Date(2026, 3, 10, 0, 30))).toBe('2026-03-12');
-  });
-});
-
 describe('parseDateKey', () => {
   test('is that local day at midnight', () => {
     expect(parseDateKey('2026-11-13')).toEqual(new Date(2026, 10, 13));
@@ -321,5 +298,11 @@ describe('month navigation helpers', () => {
 describe('formatMonthDay', () => {
   test('short month and day', () => {
     expect(formatMonthDay(new Date(2026, 10, 10))).toBe('Nov 10');
+  });
+});
+
+describe('yearRange', () => {
+  test('first and last day of the year', () => {
+    expect(yearRange(2026)).toEqual({ first: '2026-01-01', last: '2026-12-31' });
   });
 });

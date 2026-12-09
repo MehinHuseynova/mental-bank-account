@@ -14,7 +14,7 @@ import { colors, layout, maxFontScale, spacing } from '@/theme';
 
 /** Today: date and greeting, the balance, today's deposit, and a way to a boost. */
 export function TodayScreen() {
-  const { now, todayEntry, lastDaysCount, totalCount, loadFailed } = useTodaySummary();
+  const { now, todayEntry, yearCount, totalCount, loadFailed } = useTodaySummary();
   const openOnce = useOpenOnce();
 
   return (
@@ -42,7 +42,7 @@ export function TodayScreen() {
         <LoadFailedCard />
       ) : (
         <>
-          <BalanceCard totalCount={totalCount} lastDaysCount={lastDaysCount} />
+          <BalanceCard totalCount={totalCount} yearCount={yearCount} />
           {todayEntry ? (
             <TodayDepositDoneCard entry={todayEntry} onEdit={() => openOnce('/deposit')} />
           ) : (

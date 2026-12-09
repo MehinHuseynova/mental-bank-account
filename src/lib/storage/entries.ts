@@ -49,7 +49,7 @@ export function countEntries(upToDate: string): number {
  * Date keys sort like dates (`YYYY-MM-DD`), so `BETWEEN` is a correct day comparison.
  *
  * The upper bound matters: after moving to an earlier timezone, a deposit can be dated
- * "tomorrow" by the new local date, and it must not count toward the last N days.
+ * "tomorrow" by the new local date, and it must not count yet (e.g. in this year's count).
  */
 export function countEntriesBetween(fromDate: string, toDate: string): number {
   const row = getDatabase().getFirstSync<{ count: number }>(
