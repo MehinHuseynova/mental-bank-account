@@ -1,5 +1,5 @@
 import { SymbolView } from 'expo-symbols';
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -9,7 +9,7 @@ import { Card } from '@/components/ui/card';
 import { PrimaryButton } from '@/components/ui/primary-button';
 import { TextButton } from '@/components/ui/text-button';
 import { entriesCopy } from '@/features/entries/copy';
-import { readTodaySummary } from '@/features/entries/hooks/use-today-summary';
+import { useTodaySummaryOnce } from '@/features/entries/hooks/use-today-summary';
 import { useReminderSettings } from '@/features/reminder/hooks/use-reminder-settings';
 import { colors, fonts, layout, maxFontScale, radii, sizes, spacing } from '@/theme';
 
@@ -19,6 +19,8 @@ const copy = entriesCopy.depositMade;
 const BRAIN_WIDTH = sizes.illustration * 0.72;
 
 type DepositMadeScreenProps = {
+  /** The day the deposit was saved for (when the form opened). */
+  savedFor: Date;
   /** "Done": back to Today. */
   onDone: () => void;
   /** "See all deposits": to the Deposits tab. */
@@ -29,10 +31,9 @@ type DepositMadeScreenProps = {
  * Shown after the first save of the day (not after an edit): the brain with one more
  * light, the new balance, the next reminder, and two ways out.
  */
-export function DepositMadeScreen({ onDone, onSeeAll }: DepositMadeScreenProps) {
-  // Read once, right after saving, so the numbers include today's deposit. Deliberately
-  // not live: a refresh at New Year's midnight would empty the brain this screen celebrates.
-  const [{ totalCount, yearCount, loadFailed }] = useState(readTodaySummary);
+export function DepositMadeScreen({ savedFor, onDone, onSeeAll }: DepositMadeScreenProps) {
+  // Read once, for the saved day (see useTodaySummaryOnce).
+  const { totalCount, yearCount, loadFailed } = useTodaySummaryOnce(savedFor);
   const reminder = useReminderSettings();
   // Insets from the hook, like the deposit form: inside a fullScreenModal the native
   // SafeAreaView measured 0.

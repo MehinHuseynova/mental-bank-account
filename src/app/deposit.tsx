@@ -16,15 +16,22 @@ function closeToDeposits() {
  * switching content here, not navigating, so Today never flashes in between.
  */
 export default function DepositScreen() {
-  const [made, setMade] = useState(false);
+  // The day the first deposit was saved for; set means "show Deposit made".
+  const [savedFor, setSavedFor] = useState<Date | null>(null);
 
-  if (made) {
-    return <DepositMadeScreen onDone={() => router.back()} onSeeAll={closeToDeposits} />;
+  if (savedFor) {
+    return (
+      <DepositMadeScreen
+        savedFor={savedFor}
+        onDone={() => router.back()}
+        onSeeAll={closeToDeposits}
+      />
+    );
   }
   return (
     <DepositForm
       onClose={() => router.back()}
-      onFirstSave={() => setMade(true)}
+      onFirstSave={setSavedFor}
       onSaveFailed={closeToDeposits}
     />
   );

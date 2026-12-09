@@ -18,8 +18,11 @@ const FIELDS = ['effort', 'success', 'progress'] as const;
 type DepositFormProps = {
   /** Called after ✕, and after saving an edit of today's deposit. */
   onClose: () => void;
-  /** Called after the first save of the day (no deposit existed when the form opened). */
-  onFirstSave: () => void;
+  /**
+   * Called after the first save of the day (no deposit existed when the form opened),
+   * with the moment the form opened: the deposit is saved under that day.
+   */
+  onFirstSave: (savedFor: Date) => void;
   /** Called after the user dismisses the "couldn't save" alert. */
   onSaveFailed: () => void;
 };
@@ -69,7 +72,7 @@ export function DepositForm({ onClose, onFirstSave, onSaveFailed }: DepositFormP
       });
       // `entry` is what the form opened with: null means this save created today's deposit.
       if (entry === null) {
-        onFirstSave();
+        onFirstSave(openedAt);
       } else {
         onClose();
       }

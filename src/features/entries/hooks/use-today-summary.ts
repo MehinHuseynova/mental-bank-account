@@ -20,8 +20,7 @@ export type TodaySummary = {
 };
 
 /** Reads the numbers for Today. Never throws: a storage error sets `loadFailed`. */
-export function readTodaySummary(): TodaySummary {
-  const now = new Date();
+function readTodaySummary(now: Date = new Date()): TodaySummary {
   const today = todayKey(now);
   const year = now.getFullYear();
   try {
@@ -73,5 +72,16 @@ export function useTodaySummary(): TodaySummary {
   // A screen left open past midnight would otherwise keep showing yesterday.
   useDayChange(() => setSummary(readTodaySummary()));
 
+  return summary;
+}
+
+/**
+ * The summary read once, for the day of `at`, and never refreshed. For "Deposit made":
+ * `at` is the day the deposit was saved under, so the numbers include it even if the
+ * screen renders just after midnight, and a refresh at New Year's midnight can't empty
+ * the brain it celebrates.
+ */
+export function useTodaySummaryOnce(at: Date): TodaySummary {
+  const [summary] = useState(() => readTodaySummary(at));
   return summary;
 }
