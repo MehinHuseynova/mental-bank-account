@@ -2,7 +2,8 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 
-import { todayKey, yearRange } from '@/lib/dates';
+import { useDayChange } from '@/features/entries/hooks/use-day-change';
+import { firstDayOfYear, todayKey } from '@/lib/dates';
 import { countEntries, countEntriesBetween, getEntry, type Entry } from '@/lib/storage/entries';
 
 export type TodaySummary = {
@@ -19,15 +20,17 @@ export type TodaySummary = {
 };
 
 /** Reads the numbers for Today. Never throws: a storage error sets `loadFailed`. */
-function readSummary(): TodaySummary {
-  const now = new Date();
-  const today = todayKey(now);
-  const year = now.getFullYear();
+function readTodaySummary(now: Date = new Date()): TodaySummary {
+  return readSummaryFor(todayKey(now), now);
+}
+
+/** The numbers for the day `today` (a date key), read at `now`. Never throws. */
+function readSummaryFor(today: string, now: Date): TodaySummary {
   try {
     return {
       now,
       todayEntry: getEntry(today),
-      yearCount: countEntriesBetween(yearRange(year).first, today),
+      yearCount: countEntriesBetween(firstDayOfYear(today), today),
       totalCount: countEntries(today),
       loadFailed: false,
     };
@@ -48,25 +51,40 @@ function readSummary(): TodaySummary {
 /**
  * The numbers on Today. Re-read whenever Today comes into focus (e.g. after the deposit
  * form closes) and when the app returns to the foreground (e.g. the next morning), so
- * a new deposit or a new day shows up without restarting the app.
+ * a new deposit or a new day shows up without restarting the app. Also re-read right after
+ * midnight while Today stays open.
  */
 export function useTodaySummary(): TodaySummary {
-  const [summary, setSummary] = useState(readSummary);
+  const [summary, setSummary] = useState(readTodaySummary);
 
   useFocusEffect(
     useCallback(() => {
-      setSummary(readSummary());
+      setSummary(readTodaySummary());
     }, []),
   );
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (state) => {
       if (state === 'active') {
-        setSummary(readSummary());
+        setSummary(readTodaySummary());
       }
     });
     return () => subscription.remove();
   }, []);
 
+  // A screen left open past midnight would otherwise keep showing yesterday.
+  useDayChange(() => setSummary(readTodaySummary()));
+
+  return summary;
+}
+
+/**
+ * The summary for one day (a date key), read once and never refreshed. For "Deposit
+ * made": `day` is the key the deposit was saved under, so the numbers include it even if
+ * the screen renders after midnight or after a timezone change, and a refresh at New
+ * Year's midnight can't empty the brain it celebrates.
+ */
+export function useDaySummaryOnce(day: string): TodaySummary {
+  const [summary] = useState(() => readSummaryFor(day, new Date()));
   return summary;
 }

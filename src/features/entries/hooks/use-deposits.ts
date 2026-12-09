@@ -2,6 +2,7 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 
+import { useDayChange } from '@/features/entries/hooks/use-day-change';
 import { todayKey } from '@/lib/dates';
 import { listEntries, type Entry } from '@/lib/storage/entries';
 
@@ -30,7 +31,8 @@ function readDeposits(): DepositsData {
 /**
  * All deposits for the Deposits tab. Re-read whenever the tab comes into focus (e.g.
  * after today's deposit was saved) and when the app returns to the foreground (e.g. the
- * next morning), so new deposits and a new day show up without restarting the app.
+ * next morning), so new deposits and a new day show up without restarting the app. Also
+ * re-read right after midnight while the tab stays open.
  */
 export function useDeposits(): DepositsData {
   const [data, setData] = useState(readDeposits);
@@ -49,6 +51,9 @@ export function useDeposits(): DepositsData {
     });
     return () => subscription.remove();
   }, []);
+
+  // A screen left open past midnight would otherwise keep showing yesterday.
+  useDayChange(() => setData(readDeposits()));
 
   return data;
 }

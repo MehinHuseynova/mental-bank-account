@@ -21,8 +21,9 @@ import {
   toDateKey,
   toggleMeridiem,
   toTimeOfDay,
-  yearRange,
+  firstDayOfYear,
   todayKey,
+  msUntilNextMidnight,
   toTimeKey,
   type TimeOfDay,
 } from '@/lib/dates';
@@ -301,8 +302,39 @@ describe('formatMonthDay', () => {
   });
 });
 
-describe('yearRange', () => {
-  test('first and last day of the year', () => {
-    expect(yearRange(2026)).toEqual({ first: '2026-01-01', last: '2026-12-31' });
+describe('firstDayOfYear', () => {
+  test('January 1st of the same year', () => {
+    expect(firstDayOfYear('2026-12-09')).toBe('2026-01-01');
+    expect(firstDayOfYear('2027-01-01')).toBe('2027-01-01');
+  });
+});
+
+describe('msUntilNextMidnight', () => {
+  /** now + result must land exactly on the next local midnight. */
+  const landsOnNextMidnight = (now: Date) => {
+    const at = new Date(now.getTime() + msUntilNextMidnight(now));
+    expect([at.getHours(), at.getMinutes(), at.getSeconds(), at.getMilliseconds()]).toEqual([
+      0, 0, 0, 0,
+    ]);
+    expect(toDateKey(at)).toBe(
+      toDateKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1)),
+    );
+  };
+
+  test('in the evening: 2.5 hours until midnight', () => {
+    expect(msUntilNextMidnight(new Date(2026, 11, 9, 21, 30))).toBe(2.5 * 60 * 60 * 1000);
+  });
+
+  test('right after midnight: almost a whole day', () => {
+    landsOnNextMidnight(new Date(2026, 11, 9, 0, 0, 1));
+  });
+
+  test.each([
+    [new Date(2026, 11, 31, 23, 59)], // year end
+    [new Date(2026, 1, 28, 12, 0)], // end of February
+    [new Date(2026, 2, 28, 22, 0)], // night before the spring clock change in Europe
+    [new Date(2026, 9, 24, 22, 0)], // night before the autumn clock change in Europe
+  ])('lands on the next midnight from %s', (now) => {
+    landsOnNextMidnight(now);
   });
 });

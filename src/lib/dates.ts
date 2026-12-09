@@ -89,6 +89,16 @@ export function todayKey(now: Date = new Date()): string {
   return toDateKey(now);
 }
 
+/**
+ * Milliseconds from `now` until the next local midnight (the start of tomorrow).
+ * Built with the Date constructor (day + 1, 00:00), so month and year ends and
+ * daylight-saving days (23 or 25 hours) come out right.
+ */
+export function msUntilNextMidnight(now: Date = new Date()): number {
+  const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  return nextMidnight.getTime() - now.getTime();
+}
+
 /** True if both keys are the same day. */
 export function isSameDay(a: string, b: string): boolean {
   return a === b;
@@ -191,9 +201,9 @@ export function formatMonthName(date: Date): string {
   return date.toLocaleDateString('en-US', { month: 'long' });
 }
 
-/** The first and last date key of a calendar year: 2026 → "2026-01-01" … "2026-12-31". */
-export function yearRange(year: number): { first: string; last: string } {
-  return { first: `${year}-01-01`, last: `${year}-12-31` };
+/** The date key of January 1st of the key's year: "2026-12-09" → "2026-01-01". */
+export function firstDayOfYear(key: string): string {
+  return `${key.slice(0, 4)}-01-01`;
 }
 
 /** "Nov 13". English (US) for now, like formatLongDate. */

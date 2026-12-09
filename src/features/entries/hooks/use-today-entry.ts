@@ -18,7 +18,7 @@ function loadEntry(date: string): InitialLoad {
 }
 
 /**
- * Today's deposit (or null) plus `save`. The day is fixed when the hook first runs
+ * Today's deposit (or null) plus `save`. The day (`date`, a date key) is fixed when the hook first runs
  * (when the form opens). If midnight passes while the user types, `save` throws
  * `EntryLockedError` instead of filing the texts under the new day.
  *
@@ -26,7 +26,9 @@ function loadEntry(date: string): InitialLoad {
  */
 export function useTodayEntry() {
   const [openedAt] = useState(() => new Date());
-  const date = todayKey(openedAt);
+  // Fixed once: recomputing it on each render would follow a timezone change mid-typing
+  // and could save under (or overwrite) a different day.
+  const [date] = useState(() => todayKey(openedAt));
   const [initial] = useState(() => loadEntry(date));
   const [entry, setEntry] = useState(initial.entry);
 
@@ -36,5 +38,5 @@ export function useTodayEntry() {
     return saved;
   };
 
-  return { openedAt, entry, loadFailed: initial.loadFailed, save };
+  return { openedAt, date, entry, loadFailed: initial.loadFailed, save };
 }

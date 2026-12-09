@@ -9,7 +9,7 @@ import { Card } from '@/components/ui/card';
 import { PrimaryButton } from '@/components/ui/primary-button';
 import { TextButton } from '@/components/ui/text-button';
 import { entriesCopy } from '@/features/entries/copy';
-import { useTodaySummary } from '@/features/entries/hooks/use-today-summary';
+import { useDaySummaryOnce } from '@/features/entries/hooks/use-today-summary';
 import { useReminderSettings } from '@/features/reminder/hooks/use-reminder-settings';
 import { colors, fonts, layout, maxFontScale, radii, sizes, spacing } from '@/theme';
 
@@ -19,6 +19,8 @@ const copy = entriesCopy.depositMade;
 const BRAIN_WIDTH = sizes.illustration * 0.72;
 
 type DepositMadeScreenProps = {
+  /** The date key the deposit was saved under. */
+  savedFor: string;
   /** "Done": back to Today. */
   onDone: () => void;
   /** "See all deposits": to the Deposits tab. */
@@ -29,9 +31,9 @@ type DepositMadeScreenProps = {
  * Shown after the first save of the day (not after an edit): the brain with one more
  * light, the new balance, the next reminder, and two ways out.
  */
-export function DepositMadeScreen({ onDone, onSeeAll }: DepositMadeScreenProps) {
-  // Read after saving, so the numbers already include today's deposit.
-  const { totalCount, yearCount, loadFailed } = useTodaySummary();
+export function DepositMadeScreen({ savedFor, onDone, onSeeAll }: DepositMadeScreenProps) {
+  // Read once, for the saved day (see useDaySummaryOnce).
+  const { totalCount, yearCount, loadFailed } = useDaySummaryOnce(savedFor);
   const reminder = useReminderSettings();
   // Insets from the hook, like the deposit form: inside a fullScreenModal the native
   // SafeAreaView measured 0.
