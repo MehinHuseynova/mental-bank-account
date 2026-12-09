@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import Svg, { Circle, ClipPath, Defs, G, Path } from 'react-native-svg';
 
 import { BRAIN_PATH } from '@/assets/illustrations/brain-lights';
@@ -396,7 +397,8 @@ type BrainYearProps = {
  * The year brain on Today and "Deposit made": one small light per deposit this year,
  * filling up like a jar. Starts empty each January. Decorative: the text next to it explains it.
  */
-export function BrainYear({ width, litCount }: BrainYearProps) {
+// memo: up to ~1,100 SVG nodes, so skip re-rendering when width and count are unchanged.
+export const BrainYear = memo(function BrainYear({ width, litCount }: BrainYearProps) {
   const lit = Math.max(0, Math.min(litCount, BRAIN_YEAR_SPOTS));
   return (
     <Svg width={width} height={width * ASPECT_RATIO} viewBox="0 0 200 160">
@@ -430,4 +432,4 @@ export function BrainYear({ width, litCount }: BrainYearProps) {
       />
     </Svg>
   );
-}
+});

@@ -12,8 +12,6 @@ export type TodaySummary = {
   todayEntry: Entry | null;
   /** Deposits this calendar year: the year brain's lights. */
   yearCount: number;
-  /** Last calendar year and its deposits, for the "new year, fresh brain" note. */
-  lastYear: { year: number; count: number };
   /** Days with a deposit, ever. */
   totalCount: number;
   /** True if storage couldn't be read; the numbers above are then not real. */
@@ -25,13 +23,11 @@ function readSummary(): TodaySummary {
   const now = new Date();
   const today = todayKey(now);
   const year = now.getFullYear();
-  const previous = yearRange(year - 1);
   try {
     return {
       now,
       todayEntry: getEntry(today),
       yearCount: countEntriesBetween(yearRange(year).first, today),
-      lastYear: { year: year - 1, count: countEntriesBetween(previous.first, previous.last) },
       totalCount: countEntries(today),
       loadFailed: false,
     };
@@ -43,7 +39,6 @@ function readSummary(): TodaySummary {
       now,
       todayEntry: null,
       yearCount: 0,
-      lastYear: { year: year - 1, count: 0 },
       totalCount: 0,
       loadFailed: true,
     };

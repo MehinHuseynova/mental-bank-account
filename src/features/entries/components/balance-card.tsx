@@ -11,17 +11,10 @@ type BalanceCardProps = {
   totalCount: number;
   /** Deposits this calendar year: how many lights are on. */
   yearCount: number;
-  /** Last year's deposits, for the note shown until this year's first deposit. */
-  lastYear: { year: number; count: number };
 };
 
-/** Today's balance: the total in big numbers, next to the brain with one light per recent deposit. */
-export function BalanceCard({ totalCount, yearCount, lastYear }: BalanceCardProps) {
-  // A new year starts with an empty brain: until its first deposit, say why that's fine.
-  const caption =
-    yearCount === 0 && lastYear.count > 0
-      ? entriesCopy.balance.newYear(lastYear.count, lastYear.year)
-      : entriesCopy.balance.caption;
+/** Today's balance: the total in big numbers, next to the year brain (one light per deposit this year). */
+export function BalanceCard({ totalCount, yearCount }: BalanceCardProps) {
   const copy = entriesCopy.balance;
   return (
     // `accessible` groups the card, so VoiceOver reads it as one item:
@@ -35,7 +28,7 @@ export function BalanceCard({ totalCount, yearCount, lastYear }: BalanceCardProp
           {totalCount}
         </AppText>
         <AppText variant="cardTitle">{copy.unit(totalCount)}</AppText>
-        <AppText variant="cardText">{caption}</AppText>
+        <AppText variant="cardText">{copy.caption}</AppText>
       </View>
       <View style={styles.circle}>
         <BrainYear width={sizes.brainCard} litCount={yearCount} />
