@@ -10,7 +10,10 @@ const ASPECT_RATIO = 160 / 200;
 /** The gold halos use the same fixed opacity as the onboarding brain (ARCHITECTURE §6). */
 const HALO_OPACITY = 0.7;
 
-/** Sizes in viewBox units. The gold coins match the onboarding brain (brain-lights.tsx). */
+/**
+ * Sizes in viewBox units, the same as the onboarding coins (brain-lights.tsx). On screen
+ * they scale with the drawing's width, so they're smaller in Today's 112 pt card.
+ */
 const GOLD_HALO_R = 10;
 const GOLD_CORE_R = 5.5;
 const GRID_R = 1.3;
@@ -390,39 +393,44 @@ const GRID: readonly (readonly [number, number])[] = [
 ];
 
 /**
- * 27 gold coins at fixed, scattered positions: picked once at random, at least 20 units
- * apart (so the halos don't overlap) and at least 9 units inside the outline (so the
- * outline doesn't cut them). Decoration only: they show no data.
+ * 26 gold coins at fixed, scattered positions: picked once at random, at least 20 units
+ * apart (so the halos don't overlap) and at least 11.5 units inside the outline (halo 10
+ * + half the 3-unit stroke), so neither the clip nor the outline cuts them.
+ * Decoration only: they show no data.
  */
 const GOLD: readonly (readonly [number, number])[] = [
-  [89.5, 21],
-  [134.5, 26.2],
-  [52, 28.8],
-  [155.5, 31.4],
-  [73, 34],
-  [107.5, 36.6],
-  [37, 44.4],
-  [178, 49.6],
-  [62.5, 52.2],
-  [121, 54.8],
-  [143.5, 57.4],
-  [94, 60],
-  [28, 65.2],
-  [172, 70.4],
-  [50.5, 73],
-  [77.5, 73],
-  [143.5, 83.3],
-  [34, 85.9],
-  [97, 85.9],
-  [119.5, 88.5],
-  [77.5, 93.7],
-  [163, 96.3],
-  [50.5, 98.9],
-  [92.5, 109.3],
-  [134.5, 109.3],
-  [71.5, 114.5],
+  [91, 23.6],
+  [112, 23.6],
+  [68.5, 31.4],
+  [130, 34],
+  [155.5, 36.6],
+  [50.5, 41.8],
+  [94, 44.4],
+  [28, 54.8],
+  [112, 54.8],
+  [145, 54.8],
+  [169, 60],
+  [80.5, 62.6],
+  [50.5, 67.8],
+  [103, 75.5],
+  [128.5, 78.1],
+  [152.5, 78.1],
+  [25, 80.7],
+  [83.5, 83.3],
+  [178, 85.9],
+  [41.5, 93.7],
+  [62.5, 93.7],
+  [98.5, 98.9],
+  [134.5, 104.1],
+  [157, 106.7],
+  [77.5, 109.3],
   [113.5, 114.5],
 ];
+
+/** The grid without the dots a coin's halo would cover, so the halos look clean. */
+const VISIBLE_GRID = GRID.filter(([x, y]) =>
+  GOLD.every(([gx, gy]) => (x - gx) ** 2 + (y - gy) ** 2 > GOLD_HALO_R ** 2),
+);
 
 /**
  * The brain on Today and "Deposit made": a static illustration (a faint dot grid with
@@ -441,7 +449,7 @@ export const BrainDots = memo(function BrainDots({ width }: { width: number }) {
       <Path d={BRAIN_PATH} fill={colors.illustrationFill} />
 
       <G clipPath="url(#brainDotsClip)">
-        {GRID.map(([cx, cy]) => (
+        {VISIBLE_GRID.map(([cx, cy]) => (
           <Circle
             key={`grid-${cx}-${cy}`}
             cx={cx}
