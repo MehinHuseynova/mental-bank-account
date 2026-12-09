@@ -1,7 +1,6 @@
 import { getDatabase } from '@/lib/storage/database';
 import {
   countEntries,
-  countEntriesBetween,
   EntryLockedError,
   getEntry,
   listEntries,
@@ -156,28 +155,5 @@ describe('countEntries', () => {
     saveEntry('2026-11-30', texts('tomorrow here'), at(2026, 11, 30));
 
     expect(countEntries('2026-11-29')).toBe(1);
-  });
-});
-
-describe('countEntriesBetween', () => {
-  test('0 when there are no deposits', () => {
-    expect(countEntriesBetween('2026-11-01', '2026-11-30')).toBe(0);
-  });
-
-  test('counts only days in the range, both ends included', () => {
-    saveEntry('2026-10-31', texts('before'), at(2026, 10, 31));
-    saveEntry('2026-11-01', texts('first day'), at(2026, 11, 1));
-    saveEntry('2026-11-30', texts('last day'), at(2026, 11, 30));
-    saveEntry('2026-12-01', texts('after'), at(2026, 12, 1));
-
-    expect(countEntriesBetween('2026-11-01', '2026-11-30')).toBe(2);
-    expect(countEntriesBetween('2026-12-02', '2026-12-31')).toBe(0);
-  });
-
-  test('a deposit dated after today (earlier timezone) is not counted', () => {
-    // Saved on Dec 3 in Tokyo; in New York it is still Dec 2.
-    saveEntry('2026-12-03', texts('tokyo'), at(2026, 12, 3));
-
-    expect(countEntriesBetween('2026-11-03', '2026-12-02')).toBe(0);
   });
 });

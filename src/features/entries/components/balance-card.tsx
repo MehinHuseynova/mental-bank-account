@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
-import { BrainYear } from '@/assets/illustrations/brain-year';
+import { BrainDots } from '@/assets/illustrations/brain-dots';
 import { AppText } from '@/components/ui/app-text';
 import { Card } from '@/components/ui/card';
 import { entriesCopy } from '@/features/entries/copy';
@@ -9,12 +9,10 @@ import { colors, maxFontScale, sizes, spacing } from '@/theme';
 type BalanceCardProps = {
   /** Days with a deposit, ever: the balance. */
   totalCount: number;
-  /** Deposits this calendar year: how many lights are on. */
-  yearCount: number;
 };
 
-/** Today's balance: the total in big numbers, next to the year brain (one light per deposit this year). */
-export function BalanceCard({ totalCount, yearCount }: BalanceCardProps) {
+/** Today's balance: the total in big numbers, next to the brain illustration. */
+export function BalanceCard({ totalCount }: BalanceCardProps) {
   const copy = entriesCopy.balance;
   return (
     // `accessible` groups the card, so VoiceOver reads it as one item:
@@ -31,7 +29,7 @@ export function BalanceCard({ totalCount, yearCount }: BalanceCardProps) {
         <AppText variant="cardText">{copy.caption}</AppText>
       </View>
       <View style={styles.circle}>
-        <BrainYear width={sizes.brainCard} litCount={yearCount} />
+        <BrainDots width={sizes.brainCard} />
       </View>
     </Card>
   );

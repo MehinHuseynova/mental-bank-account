@@ -3,16 +3,14 @@ import { useCallback, useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 
 import { useDayChange } from '@/features/entries/hooks/use-day-change';
-import { firstDayOfYear, todayKey } from '@/lib/dates';
-import { countEntries, countEntriesBetween, getEntry, type Entry } from '@/lib/storage/entries';
+import { todayKey } from '@/lib/dates';
+import { countEntries, getEntry, type Entry } from '@/lib/storage/entries';
 
 export type TodaySummary = {
   /** The moment the summary was read; Today's date and greeting come from it. */
   now: Date;
   /** Today's deposit, or null while today is still open. */
   todayEntry: Entry | null;
-  /** Deposits this calendar year: the year brain's lights. */
-  yearCount: number;
   /** Days with a deposit, ever. */
   totalCount: number;
   /** True if storage couldn't be read; the numbers above are then not real. */
@@ -30,7 +28,6 @@ function readSummaryFor(today: string, now: Date): TodaySummary {
     return {
       now,
       todayEntry: getEntry(today),
-      yearCount: countEntriesBetween(firstDayOfYear(today), today),
       totalCount: countEntries(today),
       loadFailed: false,
     };
@@ -41,7 +38,6 @@ function readSummaryFor(today: string, now: Date): TodaySummary {
     return {
       now,
       todayEntry: null,
-      yearCount: 0,
       totalCount: 0,
       loadFailed: true,
     };

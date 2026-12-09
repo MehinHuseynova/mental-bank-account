@@ -36,7 +36,7 @@ Designs for 2–6 are in `design/Daily-use/`. **Decided against** (even though s
 - Reminder default **21:30**. Time display **follows the phone's 12h/24h setting**. The reminder should stay on the Lock Screen until the day's deposit is made.
 - Onboarding "Skip" (pages 1–3) jumps to the reminder page, not into the app.
 - Light mode only for now (the designs are light only).
-- **The brain on Today and "Deposit made" is a year brain:** one small light per deposit this calendar year (up to 366), filling from the bottom. It starts empty every January 1st. The big number is always the all-time balance.
+- **The brain on Today and "Deposit made" is a static illustration** (a dot grid with a few gold dots). It shows no data; the big number is the all-time balance.
 
 Later ideas (not MVP): streaks, export, German/English, App Store release.
 

@@ -67,7 +67,7 @@ src/app/
 
 - Illustrations: SVGs from `design/` converted to **static React components** with `react-native-svg`. No animation for now.
   - `brain-lights.svg` has a CSS glow animation (`<style>`/`@keyframes`) that React Native doesn't support. Drop it and render the halos with a fixed opacity (about 0.7, the file's reduced-motion value).
-  - `BrainLights` (30 coins, the design's pattern) is only the onboarding illustration. Today and "Deposit made" use `BrainYear` (`brain-year.tsx`): the same outline with 366 small dots in bottom-up order, generated once from a hex grid inside the outline (see the comment there).
+  - `BrainLights` (30 coins, the design's pattern) is only the onboarding illustration. Today and "Deposit made" use `BrainDots` (`brain-dots.tsx`): the same outline with a static dot grid and a few fixed gold dots. It shows no data.
 - Icons (chevron, bell, moon, checkmark): **SF Symbols via `expo-symbols`** (already installed; the app is iPhone only). Fall back to a small SVG only if a symbol doesn't match the design.
 
 ## 7. Dates & time

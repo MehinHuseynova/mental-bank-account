@@ -201,11 +201,6 @@ export function formatMonthName(date: Date): string {
   return date.toLocaleDateString('en-US', { month: 'long' });
 }
 
-/** The date key of January 1st of the key's year: "2026-12-09" → "2026-01-01". */
-export function firstDayOfYear(key: string): string {
-  return `${key.slice(0, 4)}-01-01`;
-}
-
 /** "Nov 13". English (US) for now, like formatLongDate. */
 export function formatMonthDay(date: Date): string {
   return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
