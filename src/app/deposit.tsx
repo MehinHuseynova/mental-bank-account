@@ -16,8 +16,8 @@ function closeToDeposits() {
  * switching content here, not navigating, so Today never flashes in between.
  */
 export default function DepositScreen() {
-  // The day the first deposit was saved for; set means "show Deposit made".
-  const [savedFor, setSavedFor] = useState<Date | null>(null);
+  // The date key the first deposit was saved under; set means "show Deposit made".
+  const [savedFor, setSavedFor] = useState<string | null>(null);
 
   if (savedFor) {
     return (

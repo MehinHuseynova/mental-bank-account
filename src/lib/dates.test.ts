@@ -21,7 +21,7 @@ import {
   toDateKey,
   toggleMeridiem,
   toTimeOfDay,
-  yearRange,
+  firstDayOfYear,
   todayKey,
   msUntilNextMidnight,
   toTimeKey,
@@ -302,9 +302,10 @@ describe('formatMonthDay', () => {
   });
 });
 
-describe('yearRange', () => {
-  test('first and last day of the year', () => {
-    expect(yearRange(2026)).toEqual({ first: '2026-01-01', last: '2026-12-31' });
+describe('firstDayOfYear', () => {
+  test('January 1st of the same year', () => {
+    expect(firstDayOfYear('2026-12-09')).toBe('2026-01-01');
+    expect(firstDayOfYear('2027-01-01')).toBe('2027-01-01');
   });
 });
 

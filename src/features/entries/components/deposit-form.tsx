@@ -20,16 +20,16 @@ type DepositFormProps = {
   onClose: () => void;
   /**
    * Called after the first save of the day (no deposit existed when the form opened),
-   * with the moment the form opened: the deposit is saved under that day.
+   * with the date key the deposit was saved under.
    */
-  onFirstSave: (savedFor: Date) => void;
+  onFirstSave: (savedFor: string) => void;
   /** Called after the user dismisses the "couldn't save" alert. */
   onSaveFailed: () => void;
 };
 
 /** Today's deposit: one text each for Effort, Success and Progress. Edits today's entry if it exists. */
 export function DepositForm({ onClose, onFirstSave, onSaveFailed }: DepositFormProps) {
-  const { openedAt, entry, loadFailed, save } = useTodayEntry();
+  const { openedAt, date, entry, loadFailed, save } = useTodayEntry();
   // Insets from the hook, not <SafeAreaView>: inside a fullScreenModal the native
   // SafeAreaView measured 0, so the title ran under the status bar.
   const insets = useSafeAreaInsets();
@@ -72,7 +72,7 @@ export function DepositForm({ onClose, onFirstSave, onSaveFailed }: DepositFormP
       });
       // `entry` is what the form opened with: null means this save created today's deposit.
       if (entry === null) {
-        onFirstSave(openedAt);
+        onFirstSave(date);
       } else {
         onClose();
       }

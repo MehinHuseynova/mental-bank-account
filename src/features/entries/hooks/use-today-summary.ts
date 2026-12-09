@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 
 import { useDayChange } from '@/features/entries/hooks/use-day-change';
-import { todayKey, yearRange } from '@/lib/dates';
+import { firstDayOfYear, todayKey } from '@/lib/dates';
 import { countEntries, countEntriesBetween, getEntry, type Entry } from '@/lib/storage/entries';
 
 export type TodaySummary = {
@@ -21,13 +21,16 @@ export type TodaySummary = {
 
 /** Reads the numbers for Today. Never throws: a storage error sets `loadFailed`. */
 function readTodaySummary(now: Date = new Date()): TodaySummary {
-  const today = todayKey(now);
-  const year = now.getFullYear();
+  return readSummaryFor(todayKey(now), now);
+}
+
+/** The numbers for the day `today` (a date key), read at `now`. Never throws. */
+function readSummaryFor(today: string, now: Date): TodaySummary {
   try {
     return {
       now,
       todayEntry: getEntry(today),
-      yearCount: countEntriesBetween(yearRange(year).first, today),
+      yearCount: countEntriesBetween(firstDayOfYear(today), today),
       totalCount: countEntries(today),
       loadFailed: false,
     };
@@ -76,12 +79,12 @@ export function useTodaySummary(): TodaySummary {
 }
 
 /**
- * The summary read once, for the day of `at`, and never refreshed. For "Deposit made":
- * `at` is the day the deposit was saved under, so the numbers include it even if the
- * screen renders just after midnight, and a refresh at New Year's midnight can't empty
- * the brain it celebrates.
+ * The summary for one day (a date key), read once and never refreshed. For "Deposit
+ * made": `day` is the key the deposit was saved under, so the numbers include it even if
+ * the screen renders after midnight or after a timezone change, and a refresh at New
+ * Year's midnight can't empty the brain it celebrates.
  */
-export function useTodaySummaryOnce(at: Date): TodaySummary {
-  const [summary] = useState(() => readTodaySummary(at));
+export function useDaySummaryOnce(day: string): TodaySummary {
+  const [summary] = useState(() => readSummaryFor(day, new Date()));
   return summary;
 }
