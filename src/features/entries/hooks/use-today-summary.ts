@@ -2,6 +2,7 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 
+import { useDayChange } from '@/features/entries/hooks/use-day-change';
 import { todayKey, yearRange } from '@/lib/dates';
 import { countEntries, countEntriesBetween, getEntry, type Entry } from '@/lib/storage/entries';
 
@@ -48,7 +49,8 @@ function readSummary(): TodaySummary {
 /**
  * The numbers on Today. Re-read whenever Today comes into focus (e.g. after the deposit
  * form closes) and when the app returns to the foreground (e.g. the next morning), so
- * a new deposit or a new day shows up without restarting the app.
+ * a new deposit or a new day shows up without restarting the app. Also re-read right after
+ * midnight while Today stays open.
  */
 export function useTodaySummary(): TodaySummary {
   const [summary, setSummary] = useState(readSummary);
@@ -67,6 +69,9 @@ export function useTodaySummary(): TodaySummary {
     });
     return () => subscription.remove();
   }, []);
+
+  // A screen left open past midnight would otherwise keep showing yesterday.
+  useDayChange(() => setSummary(readSummary()));
 
   return summary;
 }

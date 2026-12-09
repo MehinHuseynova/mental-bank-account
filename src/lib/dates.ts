@@ -89,6 +89,16 @@ export function todayKey(now: Date = new Date()): string {
   return toDateKey(now);
 }
 
+/**
+ * Milliseconds from `now` until the next local midnight (the start of tomorrow).
+ * Built with the Date constructor (day + 1, 00:00), so month and year ends and
+ * daylight-saving days (23 or 25 hours) come out right.
+ */
+export function msUntilNextMidnight(now: Date = new Date()): number {
+  const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  return nextMidnight.getTime() - now.getTime();
+}
+
 /** True if both keys are the same day. */
 export function isSameDay(a: string, b: string): boolean {
   return a === b;
