@@ -389,23 +389,54 @@ const GRID: readonly (readonly [number, number])[] = [
   [59.2, 20],
 ];
 
-/** A few gold dots at fixed, scattered grid positions. Decoration only: no meaning. */
+/**
+ * 36 gold dots at fixed, scattered grid positions (picked once at random, at least 14
+ * units apart). Decoration only: they show no data.
+ */
 const GOLD: readonly (readonly [number, number])[] = [
-  [41.9, 61.8],
-  [79.9, 31.9],
-  [111, 25.9],
-  [152.4, 37.9],
-  [55.7, 97.6],
-  [100.6, 67.8],
-  [138.6, 85.7],
-  [176.5, 91.7],
+  [59.2, 20],
+  [114.4, 20],
+  [148.9, 20],
+  [76.5, 25.9],
+  [131.7, 25.9],
+  [100.6, 31.9],
+  [162.7, 31.9],
+  [41.9, 37.9],
+  [73, 43.9],
+  [121.3, 43.9],
+  [176.5, 43.9],
+  [55.7, 49.8],
+  [104.1, 49.8],
+  [159.3, 49.8],
+  [17.8, 55.8],
+  [35, 61.8],
+  [69.5, 61.8],
+  [131.7, 61.8],
+  [93.7, 67.8],
+  [114.4, 67.8],
+  [162.7, 67.8],
+  [176.5, 79.7],
+  [35, 85.7],
+  [104.1, 85.7],
+  [124.8, 85.7],
+  [59.2, 91.7],
+  [86.8, 91.7],
+  [155.8, 91.7],
+  [173.1, 97.6],
+  [38.5, 103.6],
+  [114.4, 103.6],
+  [55.7, 109.6],
+  [138.6, 109.6],
+  [159.3, 109.6],
+  [79.9, 115.6],
+  [111, 121.5],
 ];
 
 /**
- * The brain on Today and "Deposit made": a static illustration (a faint dot grid with a
- * few gold dots). It shows no data. Decorative: the text next to it explains the screen.
+ * The brain on Today and "Deposit made": a static illustration (a faint dot grid with
+ * scattered gold dots). It shows no data. Decorative: the text next to it explains the screen.
  */
-// memo: ~375 SVG nodes and only `width` as a prop, so skip re-rendering when it's unchanged.
+// memo: ~440 SVG nodes and only `width` as a prop, so skip re-rendering when it's unchanged.
 export const BrainDots = memo(function BrainDots({ width }: { width: number }) {
   return (
     <Svg width={width} height={width * ASPECT_RATIO} viewBox="0 0 200 160">

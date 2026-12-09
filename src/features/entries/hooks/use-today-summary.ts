@@ -77,8 +77,7 @@ export function useTodaySummary(): TodaySummary {
 /**
  * The summary for one day (a date key), read once and never refreshed. For "Deposit
  * made": `day` is the key the deposit was saved under, so the numbers include it even if
- * the screen renders after midnight or after a timezone change, and a refresh at New
- * Year's midnight can't empty the brain it celebrates.
+ * the screen renders after midnight or after a timezone change.
  */
 export function useDaySummaryOnce(day: string): TodaySummary {
   const [summary] = useState(() => readSummaryFor(day, new Date()));

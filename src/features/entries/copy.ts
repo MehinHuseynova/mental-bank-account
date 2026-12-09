@@ -17,7 +17,6 @@ export const entriesCopy = {
   balance: {
     label: 'Your balance',
     unit: (count: number) => (count === 1 ? 'deposit' : 'deposits'),
-    caption: 'Each light is a deposit',
   },
   /** Today: the green card while today's deposit is still open. */
   todayOpen: {

@@ -16,7 +16,7 @@ export function BalanceCard({ totalCount }: BalanceCardProps) {
   const copy = entriesCopy.balance;
   return (
     // `accessible` groups the card, so VoiceOver reads it as one item:
-    // "Your balance, 42, deposits, Each light is a deposit".
+    // "Your balance, 42, deposits".
     <Card style={styles.card} accessible>
       <View style={styles.text}>
         <AppText variant="label" color="textMuted">
@@ -26,7 +26,6 @@ export function BalanceCard({ totalCount }: BalanceCardProps) {
           {totalCount}
         </AppText>
         <AppText variant="cardTitle">{copy.unit(totalCount)}</AppText>
-        <AppText variant="cardText">{copy.caption}</AppText>
       </View>
       <View style={styles.circle}>
         <BrainDots width={sizes.brainCard} />

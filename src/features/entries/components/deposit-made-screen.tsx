@@ -28,8 +28,8 @@ type DepositMadeScreenProps = {
 };
 
 /**
- * Shown after the first save of the day (not after an edit): the brain with one more
- * light, the new balance, the next reminder, and two ways out.
+ * Shown after the first save of the day (not after an edit): the brain illustration,
+ * the new balance, the next reminder, and two ways out.
  */
 export function DepositMadeScreen({ savedFor, onDone, onSeeAll }: DepositMadeScreenProps) {
   // Read once, for the saved day (see useDaySummaryOnce).

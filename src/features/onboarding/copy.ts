@@ -7,7 +7,7 @@ export const onboardingCopy = {
 
   welcome: {
     title: 'Your mind keeps a balance.',
-    body: 'Every thought is a deposit or a withdrawal. Mental Bank Account helps you deposit the good on purpose. Each day you do, one more light turns on.',
+    body: 'Every thought is a deposit or a withdrawal. Mental Bank Account helps you deposit the good on purpose, one day at a time.',
     credit: 'Based on the "mental bank account" idea from The Confident Mind by Dr. Nate Zinsser.',
   },
 
