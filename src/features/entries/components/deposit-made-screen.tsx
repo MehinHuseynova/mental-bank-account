@@ -1,5 +1,5 @@
 import { SymbolView } from 'expo-symbols';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -9,7 +9,7 @@ import { Card } from '@/components/ui/card';
 import { PrimaryButton } from '@/components/ui/primary-button';
 import { TextButton } from '@/components/ui/text-button';
 import { entriesCopy } from '@/features/entries/copy';
-import { useTodaySummary } from '@/features/entries/hooks/use-today-summary';
+import { readTodaySummary } from '@/features/entries/hooks/use-today-summary';
 import { useReminderSettings } from '@/features/reminder/hooks/use-reminder-settings';
 import { colors, fonts, layout, maxFontScale, radii, sizes, spacing } from '@/theme';
 
@@ -30,8 +30,9 @@ type DepositMadeScreenProps = {
  * light, the new balance, the next reminder, and two ways out.
  */
 export function DepositMadeScreen({ onDone, onSeeAll }: DepositMadeScreenProps) {
-  // Read after saving, so the numbers already include today's deposit.
-  const { totalCount, yearCount, loadFailed } = useTodaySummary();
+  // Read once, right after saving, so the numbers include today's deposit. Deliberately
+  // not live: a refresh at New Year's midnight would empty the brain this screen celebrates.
+  const [{ totalCount, yearCount, loadFailed }] = useState(readTodaySummary);
   const reminder = useReminderSettings();
   // Insets from the hook, like the deposit form: inside a fullScreenModal the native
   // SafeAreaView measured 0.

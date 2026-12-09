@@ -20,7 +20,7 @@ export type TodaySummary = {
 };
 
 /** Reads the numbers for Today. Never throws: a storage error sets `loadFailed`. */
-function readSummary(): TodaySummary {
+export function readTodaySummary(): TodaySummary {
   const now = new Date();
   const today = todayKey(now);
   const year = now.getFullYear();
@@ -53,25 +53,25 @@ function readSummary(): TodaySummary {
  * midnight while Today stays open.
  */
 export function useTodaySummary(): TodaySummary {
-  const [summary, setSummary] = useState(readSummary);
+  const [summary, setSummary] = useState(readTodaySummary);
 
   useFocusEffect(
     useCallback(() => {
-      setSummary(readSummary());
+      setSummary(readTodaySummary());
     }, []),
   );
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (state) => {
       if (state === 'active') {
-        setSummary(readSummary());
+        setSummary(readTodaySummary());
       }
     });
     return () => subscription.remove();
   }, []);
 
   // A screen left open past midnight would otherwise keep showing yesterday.
-  useDayChange(() => setSummary(readSummary()));
+  useDayChange(() => setSummary(readTodaySummary()));
 
   return summary;
 }
