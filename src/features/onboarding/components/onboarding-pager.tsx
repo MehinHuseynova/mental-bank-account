@@ -53,7 +53,14 @@ export function OnboardingPager() {
     }
     finishingRef.current = true;
     // If the permission request itself fails, treat it like "declined": reminder off.
-    const reminderEnabled = turnOn && (await requestReminderPermission().catch(() => false));
+    const reminderEnabled =
+      turnOn &&
+      (await requestReminderPermission().catch((error: unknown) => {
+        if (__DEV__) {
+          console.warn('Asking for notification permission failed:', error);
+        }
+        return false;
+      }));
     try {
       reminder.save({ enabled: reminderEnabled, time: reminderTime });
       complete();

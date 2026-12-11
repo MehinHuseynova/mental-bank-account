@@ -1,5 +1,5 @@
 import * as Notifications from 'expo-notifications';
-import { router, usePathname } from 'expo-router';
+import { router, useNavigationContainerRef } from 'expo-router';
 import { useEffect, useRef } from 'react';
 import { AppState } from 'react-native';
 
@@ -37,12 +37,12 @@ export function useReminderSync(onboardingCompleted: boolean) {
   // covers a tap that launched the app; this effect only runs once the navigator is
   // mounted, so it can't navigate too early.
   const response = Notifications.useLastNotificationResponse();
-  const pathname = usePathname();
-  // The latest values, read when a tap arrives without re-running the effect for them.
-  const pathnameRef = useRef(pathname);
+  // A stable ref to the root navigator: the current screen is read only when a tap
+  // arrives, so the root stack doesn't re-render on every navigation (as usePathname would).
+  const navigationRef = useNavigationContainerRef();
+  // The latest value, read when a tap arrives without re-running the effect for it.
   const completedRef = useRef(onboardingCompleted);
   useEffect(() => {
-    pathnameRef.current = pathname;
     completedRef.current = onboardingCompleted;
   });
 
@@ -53,8 +53,11 @@ export function useReminderSync(onboardingCompleted: boolean) {
     // Handle each tap once.
     Notifications.clearLastNotificationResponse();
     // Leave the deposit form open: navigating would close it and lose what's typed.
-    if (completedRef.current && pathnameRef.current !== '/deposit') {
+    // Typed by hand: the app doesn't declare React Navigation's RootParamList, so the
+    // library types the route as `never`; only its name is needed here.
+    const currentRoute = navigationRef.getCurrentRoute() as { name: string } | undefined;
+    if (completedRef.current && currentRoute?.name !== 'deposit') {
       router.navigate('/');
     }
-  }, [response]);
+  }, [response, navigationRef]);
 }
