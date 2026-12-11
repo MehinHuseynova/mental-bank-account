@@ -234,3 +234,40 @@ export function isDayInMonth(key: string, month: Date): boolean {
 export function formatMonthYear(date: Date): string {
   return date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
 }
+
+/**
+ * The reminder moments for the next `days` days at `time`, starting with today: one per
+ * day, soonest first. Skips moments that are already past, and today's when
+ * `skipToday` is true (today's deposit is made). Built with the Date constructor, so
+ * month ends and clock-change days get the right local time.
+ */
+export function reminderMoments(
+  now: Date,
+  time: TimeOfDay,
+  days: number,
+  skipToday: boolean,
+): Date[] {
+  const moments: Date[] = [];
+  for (let i = 0; i < days; i++) {
+    if (i === 0 && skipToday) {
+      continue;
+    }
+    const at = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate() + i,
+      time.hour,
+      time.minute,
+    );
+    if (at.getTime() > now.getTime()) {
+      moments.push(at);
+    }
+  }
+  return moments;
+}
+
+/** True if `date` falls on the local day after `now`. */
+export function isTomorrow(date: Date, now: Date = new Date()): boolean {
+  const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  return toDateKey(date) === toDateKey(tomorrow);
+}
