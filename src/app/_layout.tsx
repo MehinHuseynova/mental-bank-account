@@ -55,7 +55,7 @@ export default function RootLayout() {
  */
 function RootStack() {
   const { completed } = useOnboarding();
-  useReminderSync();
+  useReminderSync(completed);
 
   return (
     <Stack
