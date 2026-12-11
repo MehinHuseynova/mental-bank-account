@@ -3,6 +3,7 @@ import { useState } from 'react';
 
 import { DepositForm } from '@/features/entries/components/deposit-form';
 import { DepositMadeScreen } from '@/features/entries/components/deposit-made-screen';
+import { syncReminders } from '@/features/reminder/reminders';
 
 /** Close the modal, then switch the tab bar to Deposits. */
 function closeToDeposits() {
@@ -31,7 +32,11 @@ export default function DepositScreen() {
   return (
     <DepositForm
       onClose={() => router.back()}
-      onFirstSave={setSavedFor}
+      onFirstSave={(day) => {
+        setSavedFor(day);
+        // Today is deposited now: no reminder today, and take one off the Lock Screen.
+        void syncReminders();
+      }}
       onSaveFailed={closeToDeposits}
     />
   );

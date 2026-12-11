@@ -7,7 +7,7 @@ import { getReminder, setReminder } from '@/lib/storage/settings';
 export type ReminderSettings = { enabled: boolean; time: TimeOfDay };
 
 /** Before the user has chosen: no reminder, default time 21:30. */
-function readReminderSettings(): ReminderSettings {
+export function readReminderSettings(): ReminderSettings {
   const stored = getReminder();
   if (!stored) {
     return { enabled: false, time: DEFAULT_REMINDER_TIME };

@@ -10,7 +10,9 @@ import { PrimaryButton } from '@/components/ui/primary-button';
 import { TextButton } from '@/components/ui/text-button';
 import { entriesCopy } from '@/features/entries/copy';
 import { useDaySummaryOnce } from '@/features/entries/hooks/use-today-summary';
-import { useReminderSettings } from '@/features/reminder/hooks/use-reminder-settings';
+import { useNextReminder } from '@/features/reminder/hooks/use-next-reminder';
+import { useUses24HourClock } from '@/features/reminder/hooks/use-uses-24-hour-clock';
+import { formatShortDate, formatTime, isTomorrow, toTimeOfDay } from '@/lib/dates';
 import { colors, fonts, layout, maxFontScale, radii, sizes, spacing } from '@/theme';
 
 const copy = entriesCopy.depositMade;
@@ -34,7 +36,17 @@ type DepositMadeScreenProps = {
 export function DepositMadeScreen({ savedFor, onDone, onSeeAll }: DepositMadeScreenProps) {
   // Read once, for the saved day (see useDaySummaryOnce).
   const { totalCount, loadFailed } = useDaySummaryOnce(savedFor);
-  const reminder = useReminderSettings();
+  const nextReminder = useNextReminder();
+  const uses24hourClock = useUses24HourClock();
+  // "tomorrow, 9:30 PM" (or "Sat, Dec 12, 9:30 PM"); null when no reminder will come.
+  const nextReminderText = nextReminder
+    ? isTomorrow(nextReminder)
+      ? copy.nextReminderTomorrow(formatTime(toTimeOfDay(nextReminder), uses24hourClock))
+      : copy.nextReminderOn(
+          formatShortDate(nextReminder),
+          formatTime(toTimeOfDay(nextReminder), uses24hourClock),
+        )
+    : null;
   // Insets from the hook, like the deposit form: inside a fullScreenModal the native
   // SafeAreaView measured 0.
   const insets = useSafeAreaInsets();
@@ -100,19 +112,16 @@ export function DepositMadeScreen({ savedFor, onDone, onSeeAll }: DepositMadeScr
           accessible
           // The text only: otherwise VoiceOver also reads the moon symbol ("do not disturb").
           accessibilityLabel={
-            reminder.enabled
-              ? `${copy.nextReminderLabel}${copy.nextReminderValue}`
-              : copy.reminderOff
+            nextReminderText ? `${copy.nextReminderLabel}${nextReminderText}` : copy.reminderOff
           }
         >
           <SymbolView name="moon" size={sizes.icon.large} tintColor={colors.progress.foreground} />
           <AppText variant="cardText" color="textPrimary" style={styles.reminderText}>
-            {reminder.enabled ? (
+            {nextReminderText ? (
               <>
                 {copy.nextReminderLabel}
-                {/* TODO(reminder ticket): the real time, e.g. "tomorrow, 9:30 PM". */}
                 <AppText variant="cardText" color="textPrimary" style={styles.bold}>
-                  {copy.nextReminderValue}
+                  {nextReminderText}
                 </AppText>
               </>
             ) : (

@@ -101,10 +101,11 @@ export const entriesCopy = {
     balanceBefore: 'Your balance is now ',
     balanceValue: (count: number) => `${count} ${count === 1 ? 'deposit' : 'deposits'}`,
     balanceAfter: '.',
-    // TODO(reminder ticket): show the real next reminder time instead of the placeholder,
-    // e.g. "Next reminder tomorrow, 9:30 PM" (following the phone's 12h/24h setting).
-    nextReminderLabel: 'Next reminder: ',
-    nextReminderValue: 'placeholder',
+    /** "Next reminder **tomorrow, 9:30 PM**"; the time follows the phone's 12h/24h setting. */
+    nextReminderLabel: 'Next reminder ',
+    nextReminderTomorrow: (time: string) => `tomorrow, ${time}`,
+    /** For a later day, e.g. "Sat, Dec 12, 9:30 PM" (rare: only if tomorrow's is skipped). */
+    nextReminderOn: (day: string, time: string) => `${day}, ${time}`,
     reminderOff: 'Reminder is off',
     done: 'Done',
     seeAll: 'See all deposits',

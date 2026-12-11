@@ -6,6 +6,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
 import { OnboardingProvider, useOnboarding } from '@/features/onboarding/onboarding-provider';
+import { useReminderSync } from '@/features/reminder/hooks/use-reminder-sync';
 import { colors, fonts } from '@/theme';
 
 /**
@@ -54,6 +55,7 @@ export default function RootLayout() {
  */
 function RootStack() {
   const { completed } = useOnboarding();
+  useReminderSync();
 
   return (
     <Stack

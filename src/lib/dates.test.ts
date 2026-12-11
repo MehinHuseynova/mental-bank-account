@@ -23,6 +23,8 @@ import {
   toTimeOfDay,
   todayKey,
   msUntilNextMidnight,
+  reminderMoments,
+  isTomorrow,
   toTimeKey,
   type TimeOfDay,
 } from '@/lib/dates';
@@ -328,5 +330,55 @@ describe('msUntilNextMidnight', () => {
     [new Date(2026, 9, 24, 22, 0)], // night before the autumn clock change in Europe
   ])('lands on the next midnight from %s', (now) => {
     landsOnNextMidnight(now);
+  });
+});
+
+describe('reminderMoments', () => {
+  const at2130 = { hour: 21, minute: 30 };
+  const keys = (dates: Date[]) =>
+    dates.map((d) => `${toDateKey(d)} ${d.getHours()}:${d.getMinutes()}`);
+
+  test('before the time: today first, one per day', () => {
+    expect(keys(reminderMoments(new Date(2026, 11, 9, 18, 0), at2130, 3, false))).toEqual([
+      '2026-12-09 21:30',
+      '2026-12-10 21:30',
+      '2026-12-11 21:30',
+    ]);
+  });
+
+  test("after the time: today's moment is past, so it starts tomorrow", () => {
+    expect(keys(reminderMoments(new Date(2026, 11, 9, 22, 0), at2130, 3, false))).toEqual([
+      '2026-12-10 21:30',
+      '2026-12-11 21:30',
+    ]);
+  });
+
+  test("today's deposit made: no reminder today", () => {
+    expect(keys(reminderMoments(new Date(2026, 11, 9, 18, 0), at2130, 2, true))).toEqual([
+      '2026-12-10 21:30',
+    ]);
+  });
+
+  test('runs across the year end', () => {
+    expect(keys(reminderMoments(new Date(2026, 11, 31, 22, 0), at2130, 2, false))).toEqual([
+      '2027-01-01 21:30',
+    ]);
+  });
+
+  test('60 days: one moment per day, all at the chosen local time', () => {
+    const moments = reminderMoments(new Date(2026, 2, 1, 8, 0), at2130, 60, false);
+    expect(moments).toHaveLength(60);
+    expect(new Set(moments.map(toDateKey)).size).toBe(60);
+    // Across the spring clock change in Europe the local time stays 21:30.
+    expect(moments.every((d) => d.getHours() === 21 && d.getMinutes() === 30)).toBe(true);
+  });
+});
+
+describe('isTomorrow', () => {
+  test('the next local day, also across a month end', () => {
+    expect(isTomorrow(new Date(2026, 11, 10, 21, 30), new Date(2026, 11, 9, 22, 0))).toBe(true);
+    expect(isTomorrow(new Date(2027, 0, 1, 21, 30), new Date(2026, 11, 31, 22, 0))).toBe(true);
+    expect(isTomorrow(new Date(2026, 11, 9, 23, 0), new Date(2026, 11, 9, 22, 0))).toBe(false);
+    expect(isTomorrow(new Date(2026, 11, 11, 21, 30), new Date(2026, 11, 9, 22, 0))).toBe(false);
   });
 });

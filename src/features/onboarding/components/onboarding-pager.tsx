@@ -23,6 +23,7 @@ import { WelcomePage } from '@/features/onboarding/components/welcome-page';
 import { onboardingCopy as copy } from '@/features/onboarding/copy';
 import { useOnboarding } from '@/features/onboarding/onboarding-provider';
 import { useReminderSettings } from '@/features/reminder/hooks/use-reminder-settings';
+import { requestReminderPermission, syncReminders } from '@/features/reminder/reminders';
 import { colors, layout, sizes, spacing } from '@/theme';
 
 /**
@@ -40,12 +41,15 @@ export function OnboardingPager() {
   const [reminderTime, setReminderTime] = useState(reminder.time);
 
   // Both buttons save the choice, then finish onboarding. "Not now" keeps the time
-  // too, so Settings can show it later. Scheduling comes in the notification ticket.
-  // If saving fails, the user stays on this page and can tap again.
-  const finish = (reminderEnabled: boolean) => {
+  // too, so Settings can show it later. "Turn on reminder" first asks for notification
+  // permission; if it's declined, the reminder stays off. If saving fails, the user
+  // stays on this page and can tap again.
+  const finish = async (turnOn: boolean) => {
+    const reminderEnabled = turnOn && (await requestReminderPermission());
     try {
       reminder.save({ enabled: reminderEnabled, time: reminderTime });
       complete();
+      void syncReminders();
     } catch (error) {
       if (__DEV__) {
         console.warn('Saving the onboarding choice failed:', error);
