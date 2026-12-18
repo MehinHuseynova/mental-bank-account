@@ -1,46 +1,60 @@
-# Welcome to your Expo app 👋
+# Mental Bank Account
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+An iPhone app that helps you build confidence, one evening at a time.
 
-## Get started
+Every evening you write down your **ESP** for the day:
 
-1. Install dependencies
+- **E – Effort:** something you put real effort into
+- **S – Success:** something that went well
+- **P – Progress:** a step forward, even a small one
 
-   ```bash
-   npm install
-   ```
+Each day counts once and becomes one deposit in your mental bank account. Knowing you'll write it at night, you start noticing your ESP during the day.
 
-2. Start the app
+Based on the "mental bank account" idea from _The Confident Mind_ by Dr. Nate Zinsser.
 
-   ```bash
-   npx expo start
-   ```
+## Screenshots
 
-In the output, you'll find options to open the app in a
+### Onboarding
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+|                                                The idea                                                 |                                            E · S · P                                            |                                               Evening reminder                                               |
+| :-----------------------------------------------------------------------------------------------------: | :---------------------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------------------------------: |
+| <img src="docs/screenshots/onboarding-1.png" width="240" alt="Onboarding: Your mind keeps a balance" /> | <img src="docs/screenshots/onboarding-2.png" width="240" alt="Onboarding: Find your E, S, P" /> | <img src="docs/screenshots/onboarding-4.png" width="240" alt="Onboarding: pick the evening reminder time" /> |
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+### Daily use
 
-### Other setup steps
+|                                                     Today                                                     |                                                Today's deposit                                                 |                                        Deposit made                                         |
+| :-----------------------------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------------: |
+| <img src="docs/screenshots/today.png" width="240" alt="Today screen with the balance and the open deposit" /> | <img src="docs/screenshots/deposit-form.png" width="240" alt="Writing today's Effort, Success and Progress" /> | <img src="docs/screenshots/deposit-made.png" width="240" alt="Deposit made confirmation" /> |
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+|                                          Today, after the deposit                                          |                                            Deposits                                            |                                           I need a boost                                            |
+| :--------------------------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------------------: |
+| <img src="docs/screenshots/today-done.png" width="240" alt="Today screen showing today's saved deposit" /> | <img src="docs/screenshots/deposits.png" width="240" alt="Month calendar and past deposits" /> | <img src="docs/screenshots/boost.png" width="240" alt="Random past Effort, Success and Progress" /> |
 
-## Learn more
+## Features
 
-To learn more about developing your project with Expo, look at the following resources:
+- **Today:** your all-time balance and today's deposit (write it, or edit it until midnight).
+- **Deposits:** a month calendar with every past deposit shown below it. Past days are read-only, and a missed day stays empty.
+- **I need a boost:** three random things from your past deposits, one Effort, one Success, one Progress.
+- **Daily reminder:** a local notification at the time you pick (default 21:30). It's skipped once today's deposit is made.
+- **Private:** no account, no server, no tracking. Everything stays on the phone.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Tech
 
-## Join the community
+[Expo](https://expo.dev) SDK 58 · Expo Router · React Native · TypeScript · expo-sqlite · expo-notifications
 
-Join our community of developers creating universal apps.
+The folder structure and decisions are in [ARCHITECTURE.md](ARCHITECTURE.md). Design exports are in [design/](design/).
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## Run it
+
+```bash
+npm install
+npx expo start
+```
+
+Scan the QR code with the Expo Go app on an iPhone, or press `i` for the iOS Simulator.
+
+```bash
+npm run lint       # ESLint
+npm run typecheck  # TypeScript
+npm test           # Jest unit tests
+```
